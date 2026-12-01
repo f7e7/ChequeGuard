@@ -1,0 +1,8 @@
+# Whitelist the environment build inputs: never send data, secrets or Git history.
+**
+!Dockerfile
+!requirements.txt
+!scripts/
+!scripts/*.py
+!tests/
+!tests/*.py

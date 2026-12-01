@@ -1,5 +1,10 @@
 # ChequeGuard — Docker design and portability contract
 
+Implementation status: [Stage 4 Docker setup](docker_setup.md) records the current
+environment-only files and actual validation. It excludes failed Paddle wheels,
+uses headless OpenCV and named output/cache volumes, and uses bounded restart
+retries. The application/process design below remains a Stage 3 specification.
+
 Stage 3 · 2026-12-01 · **Specification, not implemented deployment**
 
 Read [architecture](architecture.md), [future source layout](project_structure.md), [data flow](data_flow.md), [Stage 1 compatibility](dependency_compatibility.md) and [Stage 2 models](model_selection.md). All snippets below describe future files; none is created as a runnable project file in this stage. No package installation, image build/pull, model acquisition or container run is performed.

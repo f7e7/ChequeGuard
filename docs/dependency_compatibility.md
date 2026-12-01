@@ -1,5 +1,10 @@
 # ChequeGuard — dependency compatibility audit
 
+Stage 4 follow-up: [actual Docker setup/results](docker_setup.md) supersede the
+installation candidates below. PaddlePaddle 3.3.0 and 3.0.0 raised SIGILL on the
+target CPU and are excluded with PaddleOCR/PaddleX; the runtime uses headless OpenCV.
+This document preserves the original pre-installation audit and its evidence limits.
+
 Repository name: `cheque-guard` (the current workspace directory is `ChequeGuard`; no Git repository configuration was found or created).
 
 Official academic title:

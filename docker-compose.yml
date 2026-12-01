@@ -1,0 +1,52 @@
+name: chequeguard
+services:
+  app:
+    build:
+      context: .
+      target: runtime
+    image: chequeguard:stage4-cpu
+    platform: linux/amd64
+    init: true
+    user: "10001:10001"
+    environment:
+      CPU_THREADS: ${CPU_THREADS:-2}
+      OMP_NUM_THREADS: ${CPU_THREADS:-2}
+      MKL_NUM_THREADS: ${CPU_THREADS:-2}
+      OPENBLAS_NUM_THREADS: ${CPU_THREADS:-2}
+      NUMEXPR_NUM_THREADS: ${CPU_THREADS:-2}
+      CHEQUEGUARD_DEVICE: cpu
+      APP_OFFLINE: "true"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      OCR_MODE: unavailable
+    ports:
+      - "127.0.0.1:${APP_PORT:-8501}:8501"
+    cpus: ${APP_CPU_LIMIT:-3.0}
+    mem_limit: ${APP_MEM_LIMIT:-12g}
+    memswap_limit: ${APP_MEM_LIMIT:-12g}
+    pids_limit: 256
+    stop_grace_period: 30s
+    # Bounded retries for process failures; do not loop forever on SIGILL/OOM.
+    restart: "on-failure:3"
+    healthcheck:
+      test: ["CMD", "python", "scripts/check_environment.py", "--health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    volumes:
+      - model-cache:/var/lib/chequeguard/models
+      - runtime-cache:/var/cache/chequeguard
+      - sqlite-data:/var/lib/chequeguard/db
+      - analysis-outputs:/data/outputs
+      - type: bind
+        source: ${DATASET_DIR:-./datasets}
+        target: /data/datasets
+        read_only: true
+        bind:
+          create_host_path: false
+volumes:
+  model-cache:
+  runtime-cache:
+  sqlite-data:
+  analysis-outputs:

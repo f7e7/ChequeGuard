@@ -1,5 +1,9 @@
 # ChequeGuard — pretrained model selection
 
+Stage 4 runtime follow-up: [Docker validation](docker_setup.md) found import-time
+SIGILL with PaddlePaddle 3.3.0 and 3.0.0. OCR is therefore unavailable in the default
+image; the scientific selection below remains conditional, not a working OCR claim.
+
 Stage 2 · 2026-12-01 · Asia/Tehran
 
 Academic title: «طراحی و پیاده سازی روشهای تشخیص ناسازگاری معنایی میان متن و تصویر به کمک مدلهای چندوجهی (کاربرد آن در ثبت چک یا اسناد معتبر)(تحلیل و مقایسه)»
