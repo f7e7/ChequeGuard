@@ -49,6 +49,10 @@ Stage 12 adds the [evidence fusion engine](docs/decision_engine.md) and
 [decision rules](docs/decision_rules.md). Without a validated acceptance
 profile, matching evidence can be reported but cannot auto-pass.
 
+Stage 13 reports a [held-out comparison and ablation](reports/evaluation_report.md)
+with a [reproducible protocol](docs/evaluation_methodology.md). Native OCR remains
+blocked; OCR-dependent metrics use an explicitly labeled transcript diagnostic.
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:

@@ -1,0 +1,1476 @@
+{
+  "protocol": "stage13-synthetic-v1",
+  "classes": [
+    "consistent",
+    "inconsistent",
+    "uncertain"
+  ],
+  "manifest_sha256": "8bd17545cc41ecd3afc02b5452e4bed32fcd1ab7b13a6685c2bf6a4e13851399",
+  "seed": 20261202,
+  "splits": {
+    "test": {
+      "pairs": 80,
+      "families": 8,
+      "images": 29
+    },
+    "train": {
+      "pairs": 350,
+      "families": 35,
+      "images": 122
+    },
+    "validation": {
+      "pairs": 70,
+      "families": 7,
+      "images": 24
+    }
+  },
+  "environment": {
+    "host_os": "Debian GNU/Linux 13 (trixie)",
+    "docker_server": "26.1.5+dfsg1",
+    "kernel": "7.1.8+deb13-amd64",
+    "container_os": "Debian GNU/Linux 12 (bookworm)",
+    "python": "3.11.18",
+    "cpu_model": "Intel(R) Core(TM) i5-2400S CPU @ 2.50GHz",
+    "cpu_flags": {
+      "avx": true,
+      "avx2": false,
+      "fma": false
+    },
+    "cpu_quota": "200000 100000",
+    "memory_limit_bytes": "4294967296",
+    "model_cpu_threads": 2,
+    "torch": "2.10.0+cpu",
+    "transformers": "4.57.6",
+    "sentence-transformers": "5.2.0",
+    "Pillow": "12.1.0"
+  },
+  "native": {
+    "A": "blocked",
+    "B": "measured",
+    "C": "blocked",
+    "D": "blocked",
+    "E": "blocked",
+    "ocr_probe": {
+      "status": "missing",
+      "version": null,
+      "returncode": null,
+      "diagnostic": "Selected paddlepaddle CPU wheel is not installed"
+    },
+    "cer": null,
+    "wer": null,
+    "ocr_latency_ms": null,
+    "ocr_peak_rss_kib": null,
+    "end_to_end_latency_ms": null,
+    "end_to_end_peak_rss_kib": null
+  },
+  "threshold_selection": {
+    "low": 0.23765891201261022,
+    "high": 0.23922069954409914,
+    "metrics": {
+      "n": 70,
+      "accuracy": 0.6714285714285714,
+      "macro_f1": 0.32961190855927697,
+      "uncertain_rate": 0.014285714285714285,
+      "per_class": {
+        "consistent": {
+          "support": 7,
+          "precision": 0.25,
+          "recall": 0.14285714285714285,
+          "f1": 0.18181818181818182,
+          "false_positive_rate": 0.047619047619047616,
+          "false_negative_rate": 0.8571428571428571
+        },
+        "inconsistent": {
+          "support": 49,
+          "precision": 0.7076923076923077,
+          "recall": 0.9387755102040817,
+          "f1": 0.8070175438596491,
+          "false_positive_rate": 0.9047619047619048,
+          "false_negative_rate": 0.061224489795918366
+        },
+        "uncertain": {
+          "support": 14,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.017857142857142856,
+          "false_negative_rate": 1.0
+        }
+      },
+      "false_accept_count": 2,
+      "false_alarm_on_consistent_count": 6,
+      "confusion_matrix": [
+        [
+          1,
+          6,
+          0
+        ],
+        [
+          2,
+          46,
+          1
+        ],
+        [
+          1,
+          13,
+          0
+        ]
+      ]
+    },
+    "boundary_count": 65
+  },
+  "diagnostic_policy": {
+    "profile_id": "stage13-transcript-diagnostic-v1",
+    "validation_ref": "synthetic Stage 13 validation only",
+    "ocr_identity": [
+      "reference-transcript",
+      "ideal-readable-fields",
+      "synthetic-inline-labels",
+      "reference"
+    ],
+    "clip_identity": [
+      "clip-vit-b32-multilingual-v1",
+      "sentence-transformers/clip-ViT-B-32",
+      "327ab6726d33c0e22f920c83f2ff9e4bd38ca37f",
+      "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+      "58edf8cada9e398793dca955574a48cbb7f18be2"
+    ],
+    "blip_identity": [
+      "Salesforce/blip-image-captioning-base",
+      "82a37760796d32b1411fe092ab5d4e227313294b",
+      16
+    ],
+    "ocr_confidence_floor": 0.8,
+    "clip_concern_below": 0.23765891201261022,
+    "clip_support_at_or_above": 0.23922069954409914
+  },
+  "test_methods": {
+    "A": {
+      "n": 80,
+      "accuracy": 0.9,
+      "macro_f1": 0.8632478632478633,
+      "uncertain_rate": 0.2,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.1111111111111111,
+          "false_negative_rate": 0.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 8,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          8,
+          48,
+          0
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "name": "OCR + rules",
+      "evidence": "reference_transcript_assisted",
+      "per_category": {
+        "amount_in_words_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_in_words_mismatch",
+          "flag_count": 8
+        },
+        "amount_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_mismatch",
+          "flag_count": 8
+        },
+        "bank_or_issuer_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "issuer_or_bank_mismatch",
+          "flag_count": 8
+        },
+        "date_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "date_mismatch",
+          "flag_count": 8
+        },
+        "document_type_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "document_type_mismatch",
+          "flag_count": 8
+        },
+        "fully_consistent": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 8,
+            "inconsistent": 0,
+            "uncertain": 0
+          },
+          "expected_flag": null,
+          "flag_count": null
+        },
+        "missing_information": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        },
+        "recipient_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "recipient_mismatch",
+          "flag_count": 8
+        },
+        "semantic_inconsistency": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 8,
+            "inconsistent": 0,
+            "uncertain": 0
+          },
+          "expected_flag": "semantic_mismatch",
+          "flag_count": 0
+        },
+        "unreadable_or_ambiguous_text": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        }
+      },
+      "verdict_changes_vs_a": 0
+    },
+    "B": {
+      "n": 80,
+      "accuracy": 0.7,
+      "macro_f1": 0.2745098039215686,
+      "uncertain_rate": 0.0,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 0.7,
+          "recall": 1.0,
+          "f1": 0.8235294117647058,
+          "false_positive_rate": 1.0,
+          "false_negative_rate": 0.0
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        }
+      },
+      "false_accept_count": 0,
+      "false_alarm_on_consistent_count": 8,
+      "confusion_matrix": [
+        [
+          0,
+          8,
+          0
+        ],
+        [
+          0,
+          56,
+          0
+        ],
+        [
+          0,
+          16,
+          0
+        ]
+      ],
+      "name": "CLIP only",
+      "evidence": "native_clip",
+      "per_category": {
+        "amount_in_words_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_in_words_mismatch",
+          "flag_count": null
+        },
+        "amount_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_mismatch",
+          "flag_count": null
+        },
+        "bank_or_issuer_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "issuer_or_bank_mismatch",
+          "flag_count": null
+        },
+        "date_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "date_mismatch",
+          "flag_count": null
+        },
+        "document_type_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "document_type_mismatch",
+          "flag_count": null
+        },
+        "fully_consistent": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": null,
+          "flag_count": null
+        },
+        "missing_information": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": null
+        },
+        "recipient_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "recipient_mismatch",
+          "flag_count": null
+        },
+        "semantic_inconsistency": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "semantic_mismatch",
+          "flag_count": null
+        },
+        "unreadable_or_ambiguous_text": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": null
+        }
+      },
+      "verdict_changes_vs_a": 32
+    },
+    "C": {
+      "n": 80,
+      "accuracy": 0.8,
+      "macro_f1": 0.5299145299145299,
+      "uncertain_rate": 0.4,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.25,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 0,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          48,
+          8
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "name": "OCR + CLIP",
+      "evidence": "reference_transcript_assisted",
+      "per_category": {
+        "amount_in_words_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_in_words_mismatch",
+          "flag_count": 8
+        },
+        "amount_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_mismatch",
+          "flag_count": 8
+        },
+        "bank_or_issuer_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "issuer_or_bank_mismatch",
+          "flag_count": 8
+        },
+        "date_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "date_mismatch",
+          "flag_count": 8
+        },
+        "document_type_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "document_type_mismatch",
+          "flag_count": 8
+        },
+        "fully_consistent": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": null,
+          "flag_count": null
+        },
+        "missing_information": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        },
+        "recipient_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "recipient_mismatch",
+          "flag_count": 8
+        },
+        "semantic_inconsistency": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "semantic_mismatch",
+          "flag_count": 0
+        },
+        "unreadable_or_ambiguous_text": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        }
+      },
+      "verdict_changes_vs_a": 16
+    },
+    "D": {
+      "n": 80,
+      "accuracy": 0.9,
+      "macro_f1": 0.8632478632478633,
+      "uncertain_rate": 0.2,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.1111111111111111,
+          "false_negative_rate": 0.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 8,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          8,
+          48,
+          0
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "name": "OCR + BLIP",
+      "evidence": "reference_transcript_assisted",
+      "per_category": {
+        "amount_in_words_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_in_words_mismatch",
+          "flag_count": 8
+        },
+        "amount_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_mismatch",
+          "flag_count": 8
+        },
+        "bank_or_issuer_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "issuer_or_bank_mismatch",
+          "flag_count": 8
+        },
+        "date_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "date_mismatch",
+          "flag_count": 8
+        },
+        "document_type_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "document_type_mismatch",
+          "flag_count": 8
+        },
+        "fully_consistent": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 8,
+            "inconsistent": 0,
+            "uncertain": 0
+          },
+          "expected_flag": null,
+          "flag_count": null
+        },
+        "missing_information": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        },
+        "recipient_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "recipient_mismatch",
+          "flag_count": 8
+        },
+        "semantic_inconsistency": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 8,
+            "inconsistent": 0,
+            "uncertain": 0
+          },
+          "expected_flag": "semantic_mismatch",
+          "flag_count": 0
+        },
+        "unreadable_or_ambiguous_text": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        }
+      },
+      "verdict_changes_vs_a": 0
+    },
+    "E": {
+      "n": 80,
+      "accuracy": 0.8,
+      "macro_f1": 0.5299145299145299,
+      "uncertain_rate": 0.4,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.25,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 0,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          48,
+          8
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "name": "full fusion",
+      "evidence": "reference_transcript_assisted",
+      "per_category": {
+        "amount_in_words_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_in_words_mismatch",
+          "flag_count": 8
+        },
+        "amount_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "amount_mismatch",
+          "flag_count": 8
+        },
+        "bank_or_issuer_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "issuer_or_bank_mismatch",
+          "flag_count": 8
+        },
+        "date_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "date_mismatch",
+          "flag_count": 8
+        },
+        "document_type_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "document_type_mismatch",
+          "flag_count": 8
+        },
+        "fully_consistent": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": null,
+          "flag_count": null
+        },
+        "missing_information": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        },
+        "recipient_mismatch": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 8,
+            "uncertain": 0
+          },
+          "expected_flag": "recipient_mismatch",
+          "flag_count": 8
+        },
+        "semantic_inconsistency": {
+          "n": 8,
+          "correct": 0,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "semantic_mismatch",
+          "flag_count": 0
+        },
+        "unreadable_or_ambiguous_text": {
+          "n": 8,
+          "correct": 8,
+          "predicted": {
+            "consistent": 0,
+            "inconsistent": 0,
+            "uncertain": 8
+          },
+          "expected_flag": "missing_or_unreadable_evidence",
+          "flag_count": 8
+        }
+      },
+      "verdict_changes_vs_a": 16
+    }
+  },
+  "ablations": {
+    "without_blip": {
+      "n": 80,
+      "accuracy": 0.8,
+      "macro_f1": 0.5299145299145299,
+      "uncertain_rate": 0.4,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.25,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 0,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          48,
+          8
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "verdict_changes_vs_full": 0
+    },
+    "without_clip": {
+      "n": 80,
+      "accuracy": 0.9,
+      "macro_f1": 0.8632478632478633,
+      "uncertain_rate": 0.2,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": 0.5,
+          "recall": 1.0,
+          "f1": 0.6666666666666666,
+          "false_positive_rate": 0.1111111111111111,
+          "false_negative_rate": 0.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.9230769230769231,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.14285714285714285
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 8,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          8,
+          0,
+          0
+        ],
+        [
+          8,
+          48,
+          0
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "verdict_changes_vs_full": 16
+    },
+    "without_ocr": {
+      "n": 80,
+      "accuracy": 0.3375,
+      "macro_f1": 0.23494293239683936,
+      "uncertain_rate": 0.8625,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": 1.0,
+          "recall": 0.19642857142857142,
+          "f1": 0.3283582089552239,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 0.8035714285714286
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 0.2318840579710145,
+          "recall": 1.0,
+          "f1": 0.3764705882352941,
+          "false_positive_rate": 0.828125,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 0,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          11,
+          45
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "verdict_changes_vs_full": 37
+    },
+    "without_exact_checks": {
+      "n": 80,
+      "accuracy": 0.2,
+      "macro_f1": 0.1111111111111111,
+      "uncertain_rate": 1.0,
+      "per_class": {
+        "consistent": {
+          "support": 8,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "inconsistent": {
+          "support": 56,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate": 1.0
+        },
+        "uncertain": {
+          "support": 16,
+          "precision": 0.2,
+          "recall": 1.0,
+          "f1": 0.3333333333333333,
+          "false_positive_rate": 1.0,
+          "false_negative_rate": 0.0
+        }
+      },
+      "false_accept_count": 0,
+      "false_alarm_on_consistent_count": 0,
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          8
+        ],
+        [
+          0,
+          0,
+          56
+        ],
+        [
+          0,
+          0,
+          16
+        ]
+      ],
+      "verdict_changes_vs_full": 48
+    }
+  },
+  "clip_separation": {
+    "by_class": {
+      "consistent": {
+        "n": 8,
+        "min": 0.21248831910473961,
+        "median": 0.2233525589282947,
+        "max": 0.23221416318865895
+      },
+      "inconsistent": {
+        "n": 56,
+        "min": 0.20890175096944455,
+        "median": 0.2257307030200784,
+        "max": 0.23634357952623258
+      },
+      "uncertain": {
+        "n": 16,
+        "min": 0.20373170084489642,
+        "median": 0.2199436989339329,
+        "max": 0.23136631884080516
+      }
+    },
+    "by_category": {
+      "amount_in_words_mismatch": {
+        "n": 8,
+        "min": 0.21097480421043452,
+        "median": 0.22301562102090672,
+        "max": 0.23294209367441737
+      },
+      "amount_mismatch": {
+        "n": 8,
+        "min": 0.2110005821014247,
+        "median": 0.22526166722477217,
+        "max": 0.2346694411710926
+      },
+      "bank_or_issuer_mismatch": {
+        "n": 8,
+        "min": 0.21262236382860755,
+        "median": 0.2254450179378928,
+        "max": 0.22984165525183484
+      },
+      "date_mismatch": {
+        "n": 8,
+        "min": 0.21248831910473961,
+        "median": 0.22373461907647185,
+        "max": 0.2322173820075037
+      },
+      "document_type_mismatch": {
+        "n": 8,
+        "min": 0.21156391330173668,
+        "median": 0.22591828961041643,
+        "max": 0.23486762539066106
+      },
+      "fully_consistent": {
+        "n": 8,
+        "min": 0.21248831910473961,
+        "median": 0.2233525589282947,
+        "max": 0.23221416318865895
+      },
+      "missing_information": {
+        "n": 8,
+        "min": 0.20842481932073237,
+        "median": 0.22314887025028246,
+        "max": 0.23136631884080516
+      },
+      "recipient_mismatch": {
+        "n": 8,
+        "min": 0.2177613447566341,
+        "median": 0.22959071466213227,
+        "max": 0.23634357952623258
+      },
+      "semantic_inconsistency": {
+        "n": 8,
+        "min": 0.20890175096944455,
+        "median": 0.2251798730522861,
+        "max": 0.23547733501412138
+      },
+      "unreadable_or_ambiguous_text": {
+        "n": 8,
+        "min": 0.20373170084489642,
+        "median": 0.21706388035233054,
+        "max": 0.22459813629335748
+      }
+    },
+    "sorted_cosines_by_class": {
+      "consistent": [
+        0.21248831910473961,
+        0.21288380433788653,
+        0.21907394028031252,
+        0.21966473361737127,
+        0.2270403842392181,
+        0.2288888897673112,
+        0.23208617666346776,
+        0.23221416318865895
+      ],
+      "inconsistent": [
+        0.20890175096944455,
+        0.21097480421043452,
+        0.2110005821014247,
+        0.21156391330173668,
+        0.21248831910473961,
+        0.21262236382860755,
+        0.21271601031951998,
+        0.21283707204983116,
+        0.21513000260096338,
+        0.2160808936804965,
+        0.2172170027830793,
+        0.21776047090165063,
+        0.2177613447566341,
+        0.21884902159198,
+        0.21897362632298065,
+        0.21902562218016158,
+        0.2190868823409479,
+        0.21958610154444697,
+        0.21965227472921575,
+        0.21984720977777364,
+        0.2208641095366791,
+        0.22143252365086485,
+        0.2239474190086484,
+        0.22395190438032342,
+        0.22460253297686605,
+        0.2246874304479789,
+        0.22473424406598083,
+        0.22567231565659326,
+        0.2257890903835635,
+        0.22621129942716184,
+        0.22637896731259766,
+        0.22660512861626464,
+        0.22671226311419687,
+        0.22677693498913634,
+        0.22694261686713715,
+        0.22723404624396684,
+        0.2274054642389444,
+        0.227513137760618,
+        0.22810822141359374,
+        0.22855495902302808,
+        0.2286303095241863,
+        0.22887444240951155,
+        0.22887632413031325,
+        0.22984165525183484,
+        0.23062647030123648,
+        0.23097238407616252,
+        0.2318251316455536,
+        0.23201493971100573,
+        0.2322173820075037,
+        0.23294209367441737,
+        0.23369934457177988,
+        0.2346694411710926,
+        0.23486762539066106,
+        0.23547733501412138,
+        0.23622050240974382,
+        0.23634357952623258
+      ],
+      "uncertain": [
+        0.20373170084489642,
+        0.20842481932073237,
+        0.21196747881810232,
+        0.21251591648609255,
+        0.2139050964541665,
+        0.21513099063122776,
+        0.21907394028031252,
+        0.21966473361737127,
+        0.22022266425049455,
+        0.22090669745075228,
+        0.2230730872426824,
+        0.22459813629335748,
+        0.22663300688319363,
+        0.2270403842392181,
+        0.2288888897673112,
+        0.23136631884080516
+      ]
+    },
+    "rank_auc_consistent_vs_inconsistent": 0.49441964285714285,
+    "same_image_delta_consistent_minus_inconsistent": {
+      "amount_in_words_mismatch": {
+        "n": 3,
+        "min": -0.0008559170109496139,
+        "median": 0.00016779401836655716,
+        "max": 0.0015135148943050958,
+        "strictly_positive": 2
+      },
+      "amount_mismatch": {
+        "n": 8,
+        "min": -0.00854871931297832,
+        "median": 0.001369515429484755,
+        "max": 0.004154645701330367,
+        "strictly_positive": 5
+      },
+      "bank_or_issuer_mismatch": {
+        "n": 8,
+        "min": -0.0077407306215731275,
+        "median": 0.001235137654452531,
+        "max": 0.006451576451704966,
+        "strictly_positive": 5
+      },
+      "date_mismatch": {
+        "n": 8,
+        "min": -0.001790169256366575,
+        "median": 3.058982292751533e-05,
+        "max": 0.0004352556229534621,
+        "strictly_positive": 5
+      },
+      "document_type_mismatch": {
+        "n": 8,
+        "min": -0.01848406497142291,
+        "median": 0.00042356875737498134,
+        "max": 0.013240536865678304,
+        "strictly_positive": 4
+      },
+      "recipient_mismatch": {
+        "n": 8,
+        "min": -0.01403461095440861,
+        "median": -0.004131871041924848,
+        "max": 0.0003339307442831174,
+        "strictly_positive": 1
+      },
+      "semantic_inconsistency": {
+        "n": 8,
+        "min": -0.01278851131870673,
+        "median": 0.0013323241397569935,
+        "max": 0.008262258808335532,
+        "strictly_positive": 4
+      }
+    }
+  },
+  "clip_input_failures": {
+    "validation": 0,
+    "test": 0
+  },
+  "blip_lexical_audit": {
+    "cheque": {
+      "images": 11,
+      "cheque_word": 0,
+      "other_financial_word": 1,
+      "check_card_phrase": 0,
+      "dictionary_word": 7,
+      "token_limit": 0
+    },
+    "receipt": {
+      "images": 11,
+      "cheque_word": 0,
+      "other_financial_word": 0,
+      "check_card_phrase": 3,
+      "dictionary_word": 3,
+      "token_limit": 0
+    },
+    "voucher": {
+      "images": 7,
+      "cheque_word": 0,
+      "other_financial_word": 0,
+      "check_card_phrase": 2,
+      "dictionary_word": 4,
+      "token_limit": 0
+    }
+  },
+  "performance": {
+    "preprocessing_test_unique_total_ms": {
+      "n": 29,
+      "min": 36.74483900067571,
+      "median": 44.552617000590544,
+      "max": 100.17534500002512
+    },
+    "fusion_transcript_and_rules_ms": {
+      "n": 80,
+      "min": 0.4473159988265252,
+      "median": 0.5957969997325563,
+      "max": 1.2598459998116596
+    },
+    "clip_test_unique_group_work_ms_excludes_model_load": {
+      "n": 29,
+      "min": 332.5270699988323,
+      "median": 572.3274060001131,
+      "max": 3048.8081500006956
+    },
+    "clip_cold_load_ms": 20100.348184999348,
+    "clip_validation_and_test_elapsed_ms": 71046.62674600058,
+    "clip_peak_rss_kib": 1276500,
+    "blip_test_generation_ms": {
+      "n": 29,
+      "min": 4150.617150999096,
+      "median": 4879.425282000739,
+      "max": 7424.622336000539
+    },
+    "blip_cold_load_ms": 22678.854742000112,
+    "blip_test_elapsed_ms": 172255.36736699904,
+    "blip_peak_rss_kib": 1838308,
+    "summary_worker_peak_rss_kib": 82176
+  }
+}

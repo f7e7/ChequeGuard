@@ -11,3 +11,6 @@ synthetic image–text similarity experiment.
 
 See the [Stage 11 BLIP report](blip_initial_evaluation.md) for caption examples
 and coarse document-context checks.
+
+See the [Stage 13 comparative study](evaluation_report.md) for the held-out
+comparison, machine-readable metrics and ablation results.
