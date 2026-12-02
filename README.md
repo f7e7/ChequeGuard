@@ -5,11 +5,60 @@ Academic research into inconsistencies between Iranian financial-document images
 and independently supplied text. Stages 1–3 contain the hardware, scientific and
 architecture reports in [docs](docs/).
 
-Stage 4 provides a CPU-only Python 3.11 Docker environment, dependency lock and
-model-free runtime diagnostics. See [installation](docs/installation.md) and
-[Docker setup and validation](docs/docker_setup.md).
+Stage 5 adds the application skeleton: typed configuration, UTC rotating logs,
+SQLite initialization, a CLI, health/readiness checks and a minimal Persian
+Streamlit page. It uses the validated CPU-only Python 3.11 Docker environment
+and unchanged dependency lock from Stage 4.
+
+See [project skeleton](docs/project_skeleton.md), [installation](docs/installation.md)
+and the historical [Docker compatibility results](docs/docker_setup.md).
 
 PaddlePaddle 3.3.0 and 3.0.0 both raised an illegal-instruction signal on the
 target i5-2400S. PaddlePaddle/PaddleOCR/PaddleX are therefore excluded from the
 default image. Persian OCR and pretrained model inference remain unverified.
-No document-analysis application or model acquisition has been implemented yet.
+No OCR, CLIP/BLIP inference, document comparison or model acquisition is implemented.
+
+## Run (Debian or WSL2 Bash)
+
+From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
+
+```bash
+cp -n .env.example .env
+mkdir -p datasets
+docker compose config --quiet
+docker compose build app
+docker compose up -d app
+docker compose exec app python -m chequeguard status
+```
+
+Open [localhost:8501](http://localhost:8501). The page reports **infrastructure**
+readiness only; it does not analyze documents. Source/configuration is baked into
+the image. Models, cache, database and outputs use persistent volumes; `datasets/`
+is read-only. No host Python installation is needed. Stop with `docker compose stop`;
+do not remove named volumes during routine shutdown.
+
+In Windows PowerShell, replace the first two commands with:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+New-Item -ItemType Directory -Force datasets | Out-Null
+```
+
+Then use the same Docker commands. Docker Desktop must use Linux amd64 containers
+with the WSL2 backend; an actual Windows run has not been verified here.
+
+## Test and diagnose (inside Docker)
+
+```bash
+docker build --target validation -t chequeguard:stage5-validation .
+docker run --rm --network none chequeguard:stage5-validation python -m unittest discover -s tests -v
+docker compose exec app python -m chequeguard health
+docker compose exec app python -m pip check
+docker compose run --rm app check
+docker compose logs --tail=100 app
+```
+
+Tests use unique temporary databases/directories, synthetic values and no models.
+`health` checks HTTP liveness; `status` checks the existing infrastructure without
+initializing a database. `docker compose run --rm app init-db` explicitly initializes
+the infrastructure schema idempotently; normal startup already does this.

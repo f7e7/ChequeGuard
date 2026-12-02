@@ -1,5 +1,10 @@
 # ChequeGuard — local Docker installation
 
+Current entry point: Stage 5 now serves the [application skeleton](project_skeleton.md).
+Use the current [README run/test commands](../README.md). The Stage 4 dependency and
+Windows prerequisites below remain relevant; old `stage4-*` tags describe that
+historical environment, not the current Compose image (`stage5-cpu`).
+
 Stage 4 · 2026-12-01. The image provides an environment landing page and model-free
 diagnostics only. No application analysis or checkpoint acquisition exists yet.
 Paddle/Persian OCR is unavailable after two native wheel failures on the Debian CPU.

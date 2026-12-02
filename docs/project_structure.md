@@ -1,5 +1,9 @@
 # ChequeGuard — proposed project structure
 
+Stage 5 status: [implemented skeleton](project_skeleton.md) describes the actual
+package boundaries, TOML defaults, Docker entry point and tests. The larger tree
+below remains a future design; analysis/model modules are not implemented yet.
+
 Stage 3 · Design only. Repository name: `cheque-guard`; the current folder need not be renamed. This tree specifies future files, **not directories/files created by this stage**, except the requested documentation. Read [architecture](architecture.md), [data flow](data_flow.md) and [Docker design](docker_design.md).
 
 ## 1. Future source tree

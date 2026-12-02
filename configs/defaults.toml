@@ -1,0 +1,19 @@
+# Packaged defaults. Compose forwards only supported environment overrides.
+[application]
+cpu_threads = 2
+offline = true
+device = "cpu"
+ocr_mode = "unavailable"
+log_level = "INFO"
+log_max_bytes = 1048576
+log_backup_count = 3
+server_address = "0.0.0.0"
+server_port = 8501
+
+[sqlite]
+busy_timeout_ms = 5000
+
+[paths]
+# Relative defaults are resolved using the process working directory.
+# Docker supplies persistent mounted paths via environment variables instead.
+root = "runtime"

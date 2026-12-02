@@ -1,5 +1,10 @@
 # ChequeGuard — Stage 4 Docker environment
 
+Stage 5 follow-up: the [application skeleton](project_skeleton.md) now uses the same
+dependency lock/base with a packaged entry point, configuration/logging and SQLite.
+See the [current README](../README.md) for run/test commands and `stage5-*` tags.
+This report preserves the measured Stage 4 environment and its Paddle limitation.
+
 2026-12-01 · Linux amd64 · CPU only. This is an environment setup, not an
 implementation of document analysis. Start with [installation](installation.md).
 

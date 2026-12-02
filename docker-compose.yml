@@ -4,7 +4,7 @@ services:
     build:
       context: .
       target: runtime
-    image: chequeguard:stage4-cpu
+    image: chequeguard:stage5-cpu
     platform: linux/amd64
     init: true
     user: "10001:10001"
@@ -14,6 +14,10 @@ services:
       MKL_NUM_THREADS: ${CPU_THREADS:-2}
       OPENBLAS_NUM_THREADS: ${CPU_THREADS:-2}
       NUMEXPR_NUM_THREADS: ${CPU_THREADS:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LOG_MAX_BYTES: ${LOG_MAX_BYTES:-1048576}
+      LOG_BACKUP_COUNT: ${LOG_BACKUP_COUNT:-3}
+      SQLITE_BUSY_TIMEOUT_MS: ${SQLITE_BUSY_TIMEOUT_MS:-5000}
       CHEQUEGUARD_DEVICE: cpu
       APP_OFFLINE: "true"
       HF_HUB_OFFLINE: "1"
@@ -29,7 +33,7 @@ services:
     # Bounded retries for process failures; do not loop forever on SIGILL/OOM.
     restart: "on-failure:3"
     healthcheck:
-      test: ["CMD", "python", "scripts/check_environment.py", "--health"]
+      test: ["CMD", "python", "-m", "chequeguard", "health"]
       interval: 30s
       timeout: 5s
       start_period: 60s

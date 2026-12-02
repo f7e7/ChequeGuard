@@ -17,6 +17,7 @@ FROM base AS runtime
 ENV PATH="/opt/venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONPATH=/opt/chequeguard/src \
     LANG=C.UTF-8 \
     CPU_THREADS=2 \
     CHEQUEGUARD_DEVICE=cpu \
@@ -45,11 +46,13 @@ COPY --from=dependencies /opt/venv /opt/venv
 WORKDIR /opt/chequeguard
 COPY requirements.txt ./requirements.txt
 COPY scripts/ ./scripts/
+COPY configs/ ./configs/
+COPY src/ ./src/
 USER 10001:10001
 EXPOSE 8501
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
-    CMD ["python", "scripts/check_environment.py", "--health"]
-ENTRYPOINT ["python", "scripts/container_entrypoint.py"]
+    CMD ["python", "-m", "chequeguard", "health"]
+ENTRYPOINT ["python", "-m", "chequeguard"]
 CMD ["serve"]
 
 # Same runtime, with only standard-library unit tests added. No test packages.

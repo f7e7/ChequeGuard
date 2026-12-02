@@ -4,5 +4,12 @@
 !requirements.txt
 !scripts/
 !scripts/*.py
+!src/
+!src/**/
+!src/**/*.py
+!configs/
+!configs/*.toml
 !tests/
 !tests/*.py
+!tests/**/
+!tests/**/*.py
