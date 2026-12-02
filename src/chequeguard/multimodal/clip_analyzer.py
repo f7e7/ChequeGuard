@@ -47,6 +47,11 @@ _Vector = tuple[float, ...]
 _Cached = TypeVar("_Cached")
 
 
+def prepare_clip_text(text: str) -> str:
+    """Canonicalize the text whose UTF-8 digest is included with each score."""
+    return unicodedata.normalize("NFC", text.strip())
+
+
 class ClipUnavailable(RuntimeError):
     """The selected checkpoint pair is absent or does not meet the load contract."""
 
@@ -62,6 +67,7 @@ class ClipScore:
     tokens: int
     text_cache_hit: bool
     text_ms: float
+    text_sha256: str
 
 
 @dataclass(frozen=True)
@@ -205,7 +211,7 @@ class ClipAnalyzer:
         for index, value in enumerate(candidates):
             if not isinstance(value, str) or len(value) > _MAX_TEXT_CHARS:
                 raise ClipInputError(f"Candidate {index} must be a string of at most {_MAX_TEXT_CHARS} characters")
-            prepared = unicodedata.normalize("NFC", value.strip())
+            prepared = prepare_clip_text(value)
             if not prepared:
                 raise ClipInputError(f"Candidate {index} is empty")
             texts.append(prepared)
@@ -243,7 +249,9 @@ class ClipAnalyzer:
                 except ClipInputError as exc:
                     raise ClipInputError(f"Candidate {index}: {exc}") from exc
                 similarity = math.fsum(a * b for a, b in zip(image_vector, text_vector, strict=True))
-                scores.append(ClipScore(index, min(1.0, max(-1.0, similarity)), count, hit, (perf_counter() - tick) * 1000))
+                scores.append(ClipScore(
+                    index, min(1.0, max(-1.0, similarity)), count, hit, (perf_counter() - tick) * 1000, key,
+                ))
             return ClipReport(
                 _CHANNEL, _VISION.repo, _VISION.revision, _TEXT.repo, _TEXT.revision, image_hash,
                 tuple(scores), load_ms, image_ms, in_cache, (perf_counter() - started) * 1000,

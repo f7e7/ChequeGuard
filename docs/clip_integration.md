@@ -34,7 +34,9 @@ must supply shorter independent descriptions explicitly. No silent truncation
 or automatic chunk pooling is applied.
 
 The report identifies the checkpoint revisions, channel, source image hash,
-and ordered candidate scores with token counts. It includes cold model-load
+and ordered candidate scores with token counts and the SHA-256 of each
+prepared description. [Evidence fusion](decision_engine.md) uses that digest
+to select the submitted text’s score rather than a control score. The report includes cold model-load
 latency, image preparation/encoding latency, and per-candidate lookup or
 encoding and scoring latency. The worker L2-normalizes finite, nonzero image
 and text embeddings, then computes their dot product. The analyzer uses two

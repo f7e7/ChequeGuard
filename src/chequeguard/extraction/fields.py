@@ -182,24 +182,31 @@ def _parse_candidate(
         return result(Validation.AMBIGUOUS, "value_shared_by_multiple_fields")
     if any(source.confidence < confidence_floor for source in sources):
         return result(Validation.LOW_CONFIDENCE, "ocr_confidence_below_floor")
-    if text in _UNREADABLE or "?" in text or "\ufffd" in text:
-        return result(Validation.AMBIGUOUS, "unreadable_value")
     try:
-        if field in {FieldName.AMOUNT_NUMERIC, FieldName.AMOUNT_IN_WORDS}:
-            value: FieldValue = parse_amount(text, written=field == FieldName.AMOUNT_IN_WORDS, label_unit=unit)
-        elif field == FieldName.DATE:
-            value = parse_solar_hijri_date(text, calendar_is_solar=solar)
-        elif field == FieldName.DOCUMENT_TYPE:
-            if text not in _TYPES:
-                raise FieldParseError("unrecognized_document_type", ambiguous=True)
-            value = _TYPES[text]
-        else:
-            if not any(char.isalpha() for char in text) or not all(char.isalpha() or char in " \u200c-." for char in text):
-                raise FieldParseError("invalid_name_characters")
-            value = text
+        value = parse_field_value(field, text, label_unit=unit, calendar_is_solar=solar)
     except FieldParseError as exc:
         return result(Validation.AMBIGUOUS if exc.ambiguous else Validation.INVALID, str(exc))
     return result(Validation.VALID, "validated", value)
+
+
+def parse_field_value(
+    field: FieldName, text: str, *, label_unit: Currency | None = None, calendar_is_solar: bool = False,
+) -> FieldValue:
+    """Use the same strict value grammar for OCR candidates and independent submissions."""
+    text = normalize_persian(text).normalized
+    if text in _UNREADABLE or "?" in text or "\ufffd" in text:
+        raise FieldParseError("unreadable_value", ambiguous=True)
+    if field in {FieldName.AMOUNT_NUMERIC, FieldName.AMOUNT_IN_WORDS}:
+        return parse_amount(text, written=field == FieldName.AMOUNT_IN_WORDS, label_unit=label_unit)
+    if field == FieldName.DATE:
+        return parse_solar_hijri_date(text, calendar_is_solar=calendar_is_solar)
+    if field == FieldName.DOCUMENT_TYPE:
+        if text not in _TYPES:
+            raise FieldParseError("unrecognized_document_type", ambiguous=True)
+        return _TYPES[text]
+    if not any(char.isalpha() for char in text) or not all(char.isalpha() or char in " \u200c-." for char in text):
+        raise FieldParseError("invalid_name_characters")
+    return text
 
 
 def _resolve(field: FieldName, candidates: tuple[FieldCandidate, ...]) -> FieldEvidence:
