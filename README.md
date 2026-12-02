@@ -24,6 +24,10 @@ generated images and manifest live locally under `data/generated/`. See the
 [dataset design and commands](docs/dataset_design.md) and
 [measured dataset statistics](docs/dataset_statistics.md).
 
+Stage 7 adds bounded image intake, configurable preprocessing, and lossless
+artifacts that retain the original image and its coordinate mapping. See the
+[preprocessing API and Debian measurements](docs/image_preprocessing.md).
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
