@@ -33,6 +33,10 @@ probe. The selected native Paddle wheel still fails on the Debian i5-2400S.
 See [OCR integration](docs/ocr_integration.md) and the
 [initial evaluation](reports/ocr_initial_evaluation.md) for verified scope and options.
 
+Stage 9 adds [deterministic Persian normalization](docs/text_normalization.md) and
+[structured field extraction](docs/field_extraction.md), including exact comparison
+of numeric and written amounts in rials when both units are explicit.
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
