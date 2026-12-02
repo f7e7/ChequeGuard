@@ -3,4 +3,5 @@
 This directory is for reviewed, small, non-sensitive evaluation reports in future
 stages. Keep runtime JSON, logs and generated outputs in the persistent output
 volume. Never publish private datasets, real banking documents or model weights.
-No evaluation results have been generated in Stage 5.
+See the [Stage 8 OCR report](ocr_initial_evaluation.md) for the native runtime
+probe and the pending model evaluation.

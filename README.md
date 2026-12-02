@@ -16,7 +16,7 @@ and the historical [Docker compatibility results](docs/docker_setup.md).
 PaddlePaddle 3.3.0 and 3.0.0 both raised an illegal-instruction signal on the
 target i5-2400S. PaddlePaddle/PaddleOCR/PaddleX are therefore excluded from the
 default image. Persian OCR and pretrained model inference remain unverified.
-No OCR, CLIP/BLIP inference, document comparison or model acquisition is implemented.
+CLIP/BLIP inference, document comparison and model acquisition remain future work.
 
 Stage 6 adds a reproducible synthetic dataset of 500 image–registration pairs for
 development and evaluation. The generator and validation run in Docker, and the
@@ -27,6 +27,11 @@ generated images and manifest live locally under `data/generated/`. See the
 Stage 7 adds bounded image intake, configurable preprocessing, and lossless
 artifacts that retain the original image and its coordinate mapping. See the
 [preprocessing API and Debian measurements](docs/image_preprocessing.md).
+
+Stage 8 adds the optional Persian OCR adapter and a model-free CPU runtime
+probe. The selected native Paddle wheel still fails on the Debian i5-2400S.
+See [OCR integration](docs/ocr_integration.md) and the
+[initial evaluation](reports/ocr_initial_evaluation.md) for verified scope and options.
 
 ## Run (Debian or WSL2 Bash)
 
