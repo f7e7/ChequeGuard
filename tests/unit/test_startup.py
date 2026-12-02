@@ -17,7 +17,7 @@ class StartupTests(InfrastructureTestCase):
         second = initialize_application(self.settings)
         self.assertTrue(first.status().ready)
         self.assertTrue(second.status().ready)
-        self.assertFalse(second.status().analysis_available)
+        self.assertTrue(second.status().analysis_available)
         self.assertFalse(second.status().ocr_available)
         self.assertFalse(second.status().models_loaded)
         self.assertFalse({"torch", "transformers", "paddle", "sentence_transformers"} & (set(sys.modules) - before))

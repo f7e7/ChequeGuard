@@ -16,7 +16,6 @@ and the historical [Docker compatibility results](docs/docker_setup.md).
 PaddlePaddle 3.3.0 and 3.0.0 both raised an illegal-instruction signal on the
 target i5-2400S. PaddlePaddle/PaddleOCR/PaddleX are therefore excluded from the
 default image. End-to-end Persian OCR remains unverified on this CPU.
-The decision engine is available as a library; it is not wired into the UI yet.
 
 Stage 6 adds a reproducible synthetic dataset of 500 image–registration pairs for
 development and evaluation. The generator and validation run in Docker, and the
@@ -53,6 +52,10 @@ Stage 13 reports a [held-out comparison and ablation](reports/evaluation_report.
 with a [reproducible protocol](docs/evaluation_methodology.md). Native OCR remains
 blocked; OCR-dependent metrics use an explicitly labeled transcript diagnostic.
 
+Stage 14 adds a [Persian RTL document workflow](docs/user_guide.md): upload and
+preview a document, run local analysis using cached models, inspect the evidence,
+and reopen results from SQLite history. See the [UI design](docs/ui_design.md).
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
@@ -66,11 +69,14 @@ docker compose up -d app
 docker compose exec app python -m chequeguard status
 ```
 
-Open [localhost:8501](http://localhost:8501). The page reports **infrastructure**
-readiness only; it does not analyze documents. Source/configuration is baked into
-the image. Models, cache, database and outputs use persistent volumes; `datasets/`
-is read-only. No host Python installation is needed. Stop with `docker compose stop`;
-do not remove named volumes during routine shutdown.
+Open [localhost:8501](http://localhost:8501). The app supports partial local
+analysis. OCR remains unavailable on this host, and no validated acceptance
+profile is shipped. Cached CLIP and BLIP weights are optional and are never
+downloaded automatically. Use the [Persian user guide](docs/user_guide.md) to
+prepare the model cache and start a synthetic analysis. The SQLite volume stores
+completed evidence snapshots; it does not retain the uploaded image. Keep volumes
+on routine shutdown with `docker compose stop`. No host Python installation is
+needed.
 
 In Windows PowerShell, replace the first two commands with:
 
@@ -85,15 +91,15 @@ with the WSL2 backend; an actual Windows run has not been verified here.
 ## Test and diagnose (inside Docker)
 
 ```bash
-docker build --target validation -t chequeguard:stage5-validation .
-docker run --rm --network none chequeguard:stage5-validation python -m unittest discover -s tests -v
+docker build --target validation -t chequeguard:ui-validation .
+docker run --rm --network none chequeguard:ui-validation python -m unittest discover -s tests -v
 docker compose exec app python -m chequeguard health
 docker compose exec app python -m pip check
 docker compose run --rm app check
 docker compose logs --tail=100 app
 ```
 
-Tests use unique temporary databases/directories, synthetic values and no models.
+Default tests use unique temporary databases/directories, synthetic values and no models.
 `health` checks HTTP liveness; `status` checks the existing infrastructure without
 initializing a database. `docker compose run --rm app init-db` explicitly initializes
 the infrastructure schema idempotently; normal startup already does this.

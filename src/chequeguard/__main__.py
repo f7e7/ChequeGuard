@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
             configure_runtime(Settings.from_env())
             script = Path(__file__).resolve().parents[2] / "scripts" / "check_environment.py"
             os.execv(sys.executable, [sys.executable, str(script), *arguments[1:]])
-        parser = argparse.ArgumentParser(description="ChequeGuard CPU-only application skeleton")
+        parser = argparse.ArgumentParser(description="ChequeGuard CPU-only application")
         parser.add_argument("--version", action="version", version=__version__)
         parser.add_argument("command", choices=("serve", "init-db", "status", "health"), nargs="?", default="serve")
         args = parser.parse_args(arguments)
@@ -48,6 +48,8 @@ def main(argv: list[str] | None = None) -> int:
             sys.executable, "-m", "streamlit", "run", str(app_file),
             f"--server.address={settings.server_address}", f"--server.port={settings.server_port}",
             "--server.headless=true", "--browser.gatherUsageStats=false", "--server.fileWatcherType=none",
+            "--server.maxUploadSize=10", "--client.toolbarMode=minimal",
+            "--theme.base=light", "--theme.primaryColor=#176e64",
         ])
     except ChequeGuardError as exc:
         print(f"ChequeGuard: {exc}", file=sys.stderr)

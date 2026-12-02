@@ -1,4 +1,4 @@
-"""Separate server liveness from skeleton infrastructure readiness."""
+"""Separate server liveness from infrastructure and analysis readiness."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from chequeguard.storage import Database
 class InfrastructureHealth:
     ready: bool
     checks: dict[str, bool]
-    analysis_available: bool = False
+    analysis_available: bool = False  # partial local analysis, not verified OCR/acceptance
     ocr_available: bool = False
     models_loaded: bool = False
 
@@ -34,7 +34,8 @@ def infrastructure_health(settings: Settings, database: Database) -> Infrastruct
         checks["database"] = True
     except StorageError:
         checks["database"] = False
-    return InfrastructureHealth(ready=all(checks.values()), checks=checks)
+    ready = all(checks.values())
+    return InfrastructureHealth(ready=ready, checks=checks, analysis_available=ready)
 
 
 def server_alive(port: int, timeout: float = 3.0) -> bool:

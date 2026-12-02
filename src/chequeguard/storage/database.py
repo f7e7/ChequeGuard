@@ -12,7 +12,7 @@ import sqlite3
 from chequeguard.core.errors import StorageError
 
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -52,7 +52,7 @@ class Database:
                 raise
 
     def initialize(self) -> None:
-        """Create only infrastructure metadata; never drop/replace user tables."""
+        """Run additive migrations; never drop or replace user tables."""
         with self.connection() as connection:
             # Refuse unknown/newer databases before changing their journal mode.
             self._initialization_version(connection)
@@ -70,11 +70,23 @@ class Database:
                     )
                     connection.execute(
                         "INSERT INTO schema_migrations VALUES (?, ?)",
-                        (SCHEMA_VERSION, datetime.now(timezone.utc).isoformat()),
+                        (1, datetime.now(timezone.utc).isoformat()),
                     )
                     connection.execute("INSERT INTO app_metadata VALUES (?, ?)", ("application", "ChequeGuard"))
+                if version < 2:
+                    connection.execute("""
+                        CREATE TABLE analysis_results (
+                            id TEXT PRIMARY KEY,
+                            created_at TEXT NOT NULL,
+                            classification TEXT NOT NULL CHECK(classification IN ('consistent','inconsistent','uncertain')),
+                            evidence_json TEXT NOT NULL
+                        )
+                    """)
+                    connection.execute("CREATE INDEX analysis_results_order ON analysis_results(created_at DESC, id DESC)")
+                    connection.execute("INSERT INTO schema_migrations VALUES (?, ?)",
+                                       (2, datetime.now(timezone.utc).isoformat()))
                     connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
-                self._validate_schema(connection)
+                self._validate_schema(connection, SCHEMA_VERSION)
                 connection.commit()
             except BaseException:
                 connection.rollback()
@@ -92,15 +104,17 @@ class Database:
             if existing:
                 raise StorageError("Unversioned database contains tables; refusing to overwrite it")
         else:
-            cls._validate_schema(connection)
+            cls._validate_schema(connection, version)
         return int(version)
 
     @staticmethod
-    def _validate_schema(connection: sqlite3.Connection) -> None:
+    def _validate_schema(connection: sqlite3.Connection, version: int) -> None:
         migration = connection.execute("SELECT MAX(version) FROM schema_migrations").fetchone()[0]
         application = connection.execute("SELECT value FROM app_metadata WHERE key='application'").fetchone()
-        if migration != SCHEMA_VERSION or application is None or application[0] != "ChequeGuard":
+        if migration != version or application is None or application[0] != "ChequeGuard":
             raise StorageError("Database infrastructure metadata is not valid")
+        if version >= 2:
+            connection.execute("SELECT id, created_at, classification, evidence_json FROM analysis_results LIMIT 0")
 
     def check(self) -> int:
         """Read-only infrastructure readiness, not a document-data integrity audit."""
@@ -108,5 +122,5 @@ class Database:
             version = connection.execute("PRAGMA user_version").fetchone()[0]
             if version != SCHEMA_VERSION:
                 raise StorageError("Database schema is not initialized for this application")
-            self._validate_schema(connection)
+            self._validate_schema(connection, version)
             return version

@@ -17,13 +17,26 @@ class DatabaseTests(InfrastructureTestCase):
         with self.database.transaction() as connection:
             connection.execute("INSERT INTO app_metadata VALUES (?, ?)", ("fixture", "نمونه"))
         self.database.initialize()
-        self.assertEqual(self.database.check(), 1)
+        self.assertEqual(self.database.check(), 2)
         with self.database.connection(readonly=True) as connection:
-            self.assertEqual(connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 1)
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM schema_migrations").fetchone()[0], 2)
             self.assertEqual(connection.execute("SELECT value FROM app_metadata WHERE key='fixture'").fetchone()[0], "نمونه")
             self.assertEqual(connection.execute("PRAGMA journal_mode").fetchone()[0], "wal")
             self.assertEqual(connection.execute("PRAGMA foreign_keys").fetchone()[0], 1)
             self.assertEqual(connection.execute("PRAGMA busy_timeout").fetchone()[0], 1200)
+
+    def test_existing_version_one_preserves_metadata_during_upgrade(self) -> None:
+        with self.database.transaction() as connection:
+            connection.execute("CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
+            connection.execute("CREATE TABLE app_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            connection.execute("INSERT INTO schema_migrations VALUES (1, 'fixture')")
+            connection.execute("INSERT INTO app_metadata VALUES ('application', 'ChequeGuard'), ('fixture', 'نمونه')")
+            connection.execute("PRAGMA user_version=1")
+        self.database.initialize()
+        self.assertEqual(self.database.check(), 2)
+        with self.database.connection(readonly=True) as connection:
+            self.assertEqual(connection.execute("SELECT value FROM app_metadata WHERE key='fixture'").fetchone()[0], "نمونه")
+            self.assertEqual(connection.execute("SELECT COUNT(*) FROM analysis_results").fetchone()[0], 0)
 
     def test_connections_close_and_are_per_operation(self) -> None:
         self.database.initialize()

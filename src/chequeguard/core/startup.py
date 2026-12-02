@@ -1,4 +1,4 @@
-"""Explicit skeleton initialization, without model or inference dependencies."""
+"""Explicit application initialization, without loading model weights."""
 
 from __future__ import annotations
 
@@ -57,5 +57,5 @@ def initialize_application(settings: Settings | None = None) -> Application:
     application = Application(settings, database)
     if not application.status().ready:
         raise StartupError("Infrastructure readiness checks failed")
-    logger.info("Skeleton infrastructure initialized; schema=1; device=cpu; analysis_available=false")
+    logger.info("Application infrastructure initialized; schema=%d; device=cpu; ocr_available=false", database.check())
     return application
