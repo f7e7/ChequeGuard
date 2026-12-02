@@ -58,3 +58,12 @@ CMD ["serve"]
 # Same runtime, with only standard-library unit tests added. No test packages.
 FROM runtime AS validation
 COPY tests/ ./tests/
+
+# Offline dataset tooling only. The application image keeps its existing footprint.
+FROM validation AS dataset-tools
+USER root
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends fonts-dejavu-core=2.37-6 libfribidi0=1.0.8-2.1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && /opt/venv/bin/python -c "from PIL import features; assert features.check_feature('raqm')"
+USER 10001:10001

@@ -18,6 +18,12 @@ target i5-2400S. PaddlePaddle/PaddleOCR/PaddleX are therefore excluded from the
 default image. Persian OCR and pretrained model inference remain unverified.
 No OCR, CLIP/BLIP inference, document comparison or model acquisition is implemented.
 
+Stage 6 adds a reproducible synthetic dataset of 500 image–registration pairs for
+development and evaluation. The generator and validation run in Docker, and the
+generated images and manifest live locally under `data/generated/`. See the
+[dataset design and commands](docs/dataset_design.md) and
+[measured dataset statistics](docs/dataset_statistics.md).
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
