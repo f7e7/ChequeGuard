@@ -15,8 +15,8 @@ and the historical [Docker compatibility results](docs/docker_setup.md).
 
 PaddlePaddle 3.3.0 and 3.0.0 both raised an illegal-instruction signal on the
 target i5-2400S. PaddlePaddle/PaddleOCR/PaddleX are therefore excluded from the
-default image. Persian OCR and pretrained model inference remain unverified.
-CLIP/BLIP inference, document comparison and model acquisition remain future work.
+default image. End-to-end Persian OCR remains unverified on this CPU.
+BLIP inference and final document comparison remain future work.
 
 Stage 6 adds a reproducible synthetic dataset of 500 image–registration pairs for
 development and evaluation. The generator and validation run in Docker, and the
@@ -36,6 +36,10 @@ See [OCR integration](docs/ocr_integration.md) and the
 Stage 9 adds [deterministic Persian normalization](docs/text_normalization.md) and
 [structured field extraction](docs/field_extraction.md), including exact comparison
 of numeric and written amounts in rials when both units are explicit.
+
+Stage 10 adds [offline multilingual CLIP similarity](docs/clip_integration.md) as
+supplementary semantic evidence. The [initial CLIP evaluation](reports/clip_initial_evaluation.md)
+reports scores for four synthetic comparison conditions.
 
 ## Run (Debian or WSL2 Bash)
 

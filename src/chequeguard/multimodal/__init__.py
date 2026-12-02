@@ -1,1 +1,1 @@
-"""Reserved model-loading/inference boundary. No models are loaded or implemented."""
+"""Local model analyzers. Importing the package does not load checkpoints."""

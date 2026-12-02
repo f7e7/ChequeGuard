@@ -5,3 +5,6 @@ stages. Keep runtime JSON, logs and generated outputs in the persistent output
 volume. Never publish private datasets, real banking documents or model weights.
 See the [Stage 8 OCR report](ocr_initial_evaluation.md) for the native runtime
 probe and the pending model evaluation.
+
+See the [Stage 10 CLIP report](clip_initial_evaluation.md) for the local
+synthetic image–text similarity experiment.
