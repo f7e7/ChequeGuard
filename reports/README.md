@@ -8,3 +8,6 @@ probe and the pending model evaluation.
 
 See the [Stage 10 CLIP report](clip_initial_evaluation.md) for the local
 synthetic image–text similarity experiment.
+
+See the [Stage 11 BLIP report](blip_initial_evaluation.md) for caption examples
+and coarse document-context checks.
