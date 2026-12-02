@@ -8,6 +8,8 @@ services:
     platform: linux/amd64
     init: true
     user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
     environment:
       CPU_THREADS: ${CPU_THREADS:-2}
       OMP_NUM_THREADS: ${CPU_THREADS:-2}
@@ -39,7 +41,7 @@ services:
       start_period: 60s
       retries: 3
     volumes:
-      - model-cache:/var/lib/chequeguard/models
+      - model-cache:/var/lib/chequeguard/models:ro
       - runtime-cache:/var/cache/chequeguard
       - sqlite-data:/var/lib/chequeguard/db
       - analysis-outputs:/data/outputs

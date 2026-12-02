@@ -2,7 +2,7 @@
 
 from collections import OrderedDict
 from dataclasses import dataclass
-from hashlib import file_digest, sha256
+from hashlib import sha256
 from pathlib import Path
 from threading import Lock
 from time import perf_counter
@@ -12,6 +12,8 @@ from PIL.Image import Image
 
 from chequeguard.preprocessing.intake import load_image
 
+from .checkpoint_integrity import CheckpointIntegrityError, verify_checkpoint
+
 BLIP_MODEL_ID = "Salesforce/blip-image-captioning-base"
 BLIP_REVISION = "82a37760796d32b1411fe092ab5d4e227313294b"
 DEFAULT_MAX_NEW_TOKENS = 16
@@ -19,10 +21,16 @@ MAX_NEW_TOKENS = 32
 _WEIGHTS_FILE = "pytorch_model.bin"
 _WEIGHTS_BYTES = 989_820_849
 _WEIGHTS_DIGEST = "d6638651a5526cc2ede56f2b5104d6851b0755816d220e5e046870430180c767"
-_FILES = (
-    _WEIGHTS_FILE, "config.json", "preprocessor_config.json", "tokenizer.json",
-    "tokenizer_config.json", "special_tokens_map.json", "vocab.txt",
+_CHECKPOINT_DIGESTS = (
+    (_WEIGHTS_FILE, _WEIGHTS_DIGEST),
+    ('config.json', 'f7846f82f4e2c4a2ccbab9ae8b0e44873540a271a76a1288effd078180c13a82'),
+    ('preprocessor_config.json', '065c10ec97edc5081fbd9655b3d9d25e2647ea6d5dab873325e88eed12d80a7d'),
+    ('tokenizer.json', 'd241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66'),
+    ('tokenizer_config.json', '5c7f96096284c55e539eff95f4451c19efc34258ddb975a4400d052b77301e5e'),
+    ('special_tokens_map.json', 'b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3'),
+    ('vocab.txt', '07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3'),
 )
+_FILES = tuple(name for name, _ in _CHECKPOINT_DIGESTS)
 
 
 class BlipUnavailable(RuntimeError):
@@ -100,20 +108,17 @@ def check_blip_availability(cache_dir: Path | None = None) -> BlipAvailability:
     return BlipAvailability(True, "Pinned files are cached; cold loading verifies weights and runtime")
 
 
-def _verify_weights(root: Path) -> None:
+def _verify_snapshot(root: Path) -> None:
     try:
-        with (root / _WEIGHTS_FILE).open("rb") as file:
-            observed = file_digest(file, "sha256").hexdigest()
-    except OSError as exc:
-        raise BlipUnavailable("Cannot verify the local BLIP weight file") from exc
-    if observed != _WEIGHTS_DIGEST:
-        raise BlipUnavailable("BLIP weights failed SHA-256 verification")
+        verify_checkpoint(root, _CHECKPOINT_DIGESTS)
+    except CheckpointIntegrityError as exc:
+        raise BlipUnavailable("Local BLIP checkpoint failed integrity checks") from exc
 
 
 def acquire_blip_model(cache_dir: Path | None = None) -> Path:
     """Explicitly download the pinned published files and verify the weight digest."""
     root = _snapshot(cache_dir, acquire=True)
-    _verify_weights(root)
+    _verify_snapshot(root)
     return root
 
 
@@ -140,7 +145,7 @@ class _TorchCaptionBackend:
 
 def _load_backend(cache_dir: Path | None, cpu_threads: int) -> _CaptionBackend:
     root = _snapshot(cache_dir)
-    _verify_weights(root)
+    _verify_snapshot(root)
     try:
         import torch
         from transformers import BlipForConditionalGeneration, BlipProcessor

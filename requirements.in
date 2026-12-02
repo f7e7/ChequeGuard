@@ -1,18 +1,18 @@
 # Direct CPU environment requirements. Paddle excluded after import-time SIGILL.
 torch @ https://download.pytorch.org/whl/cpu/torch-2.10.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl
 torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.25.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl
-transformers==4.57.6
-sentence-transformers==5.2.0
-huggingface-hub==0.36.2
+transformers==5.10.2
+sentence-transformers==5.6.0
+huggingface-hub==1.33.0
 tokenizers==0.22.2
 safetensors==0.6.2
 numpy==2.2.6
 pandas==2.3.3
-Pillow==12.1.0
+Pillow==13.0.0
 scipy==1.15.3
 scikit-learn==1.6.1
-pyarrow==20.0.0
-streamlit==1.52.2
+pyarrow==23.0.1
+streamlit==1.68.0
 PyYAML==6.0.2
-hf-xet==1.2.0
+hf-xet==1.8.0
 opencv-python-headless==4.11.0.86

@@ -47,9 +47,11 @@ preserve user changes and stop on unexpected divergence/conflicts. Put only inte
 local dataset material in `datasets/`; it is ignored by Git and mounted read-only.
 Review `.env` before changing limits/port/path. `cp -n` keeps any existing settings.
 
-Open [http://localhost:8501](http://localhost:8501). The page is environment status,
-not an implemented cheque checker. Diagnostics must exit zero for the installed
-core stack; OCR status remains `not_installed` and pretrained inference remains false.
+Open [http://localhost:8501](http://localhost:8501) for the local Persian document
+interface. The [user guide](user_guide.md) covers synthetic uploads and the
+separate model-cache acquisition step; the Compose app mounts it read-only.
+The environment command does not load models, and Persian OCR remains
+unavailable. Read the [known limitations](known_limitations.md) before use.
 
 Stop with `docker compose stop`. Recreate/build after source or environment changes;
 source is baked into the image, never imported from host Python. Do not run

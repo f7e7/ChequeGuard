@@ -40,17 +40,17 @@ STYLE = """
 .cg-cap { min-height:8.7rem; background:#fff; border:1px solid #dae4e3; border-radius:12px; padding:1.03rem 1.15rem; }
 .cg-cap b { color:#174f49; display:block; }
 .cg-cap p { margin:.48rem 0 0; color:#435c5d; line-height:1.8; }
-[data-testid="stMain"] [role="radiogroup"] { gap:.45rem; flex-wrap:wrap; }
-[data-testid="stMain"] [role="radiogroup"] > label { border:1px solid #d6e0e0; border-radius:9px;
+[data-testid="stRadioGroup"] { gap:.45rem; flex-wrap:wrap; }
+[data-testid="stRadioGroup"] [data-testid="stRadioOption"] { border:1px solid #d6e0e0; border-radius:9px;
   padding:.38rem .66rem; background:#fff; margin:0; }
-[data-testid="stMain"] [role="radiogroup"] > label:has(input:checked) { border-color:#176e64; background:#e4f2ee; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span { font-size:0; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span:first-child::after {
-  content:'تصویر را اینجا رها کنید'; font-size:.9rem; }
-[data-testid="stFileUploaderDropzoneInstructions"] > div > span:last-child::after {
+[data-testid="stRadioGroup"] [data-testid="stRadioOption"][data-selected="true"] { border-color:#176e64; background:#e4f2ee; }
+[data-testid="stFileUploaderDropzoneInstructions"] span { font-size:0; }
+[data-testid="stFileUploaderDropzoneInstructions"] span::after {
   content:'تا ۱۰ مگابایت · PNG / JPEG / TIFF'; font-size:.77rem; }
-[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] button { font-size:0; }
-[data-testid="stMain"] [data-testid="stFileUploaderDropzone"] button::after { content:'انتخاب فایل'; font-size:.89rem; }
+[data-testid="stFileUploaderDropzone"] > span > [data-testid="stBaseButton-secondary"] [data-testid="stMarkdownContainer"] {
+  position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+[data-testid="stFileUploaderDropzone"] > span > [data-testid="stBaseButton-secondary"]::after {
+  content:'انتخاب فایل'; font-size:.89rem; white-space:nowrap; }
 [data-testid="stMain"] [data-testid="stImageCaption"] { text-align:center; }
 .cg-table { overflow-x:auto; background:#fff; border:1px solid #d6e0e0; border-radius:11px; }
 .cg-table table { width:100%; min-width:35rem; border-collapse:collapse; text-align:right; color:#172f33; }

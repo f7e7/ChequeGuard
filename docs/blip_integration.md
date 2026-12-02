@@ -60,9 +60,10 @@ persistence, or decision engine.
 Use the existing model volume, substituting the name from your Compose project
 if needed. Acquisition is an explicit step. This pinned Salesforce release
 publishes a PyTorch `.bin` rather than safetensors. The implementation uses
-only that official checkpoint, verifies its SHA-256, and explicitly uses
-PyTorch's restricted weights-only loader. Inference mounts the cache read-only
-and resolves snapshots locally.
+only that official checkpoint and explicitly uses PyTorch's restricted
+weights-only loader. The read-only inference cache is resolved locally, and
+weights, configuration, and tokenizer files are checked against pinned
+SHA-256 digests at cold load. Extra snapshot entries are rejected.
 
 ```bash
 docker build --target dataset-tools -t chequeguard:stage11-validation .

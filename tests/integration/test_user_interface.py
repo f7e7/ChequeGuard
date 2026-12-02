@@ -56,7 +56,7 @@ class UserInterfaceTests(InfrastructureTestCase):
         with (patch("chequeguard.ui.views.st.file_uploader", return_value=BytesIO(image)),
               patch("chequeguard.core.analysis._run_model", return_value={"status": "unavailable"}) as model):
             self.go("تحلیل سند")
-            self.assertEqual(len(self.ui.get("imgs")), 2)
+            self.assertEqual(len(self.ui.get("image")), 2)
             self.ui.text_area[0].set_value("چک تمرینی برای خرید تجهیزات")
             self.ui.button[0].click().run()
             self.assertFalse(self.ui.exception)
@@ -84,3 +84,24 @@ class UserInterfaceTests(InfrastructureTestCase):
         self.assertEqual(progress, ["preprocess", "ocr", "clip", "blip", "decision", "save"])
         self.go("تاریخچه")
         self.assertTrue(any("ناسازگار" in error.value for error in self.ui.error))
+
+    def test_upload_uses_bytes_and_keeps_filename_description_and_pixels_out_of_storage(self):
+        data = test_image()
+        upload = BytesIO(data)
+        upload.name = "../../synthetic-filename.png"
+        description = "synthetic-private-marker"
+        with (patch("chequeguard.ui.views.st.file_uploader", return_value=upload),
+              patch("chequeguard.core.analysis._run_model", return_value={"status": "unavailable"})):
+            self.go("تحلیل سند")
+            self.ui.text_area[0].set_value(description)
+            self.ui.button[0].click().run()
+            self.assertFalse(self.ui.exception)
+        with self.application.database.connection(readonly=True) as db:
+            row = db.execute("SELECT evidence_json FROM analysis_results").fetchone()[0]
+        self.assertNotIn(description, row)
+        self.assertNotIn(upload.name, row)
+        self.assertNotIn(data.hex(), row)
+        self.assertFalse(self.history.get("synthetic'unknown"))
+        logs = (self.application.settings.paths.logs / "chequeguard.log").read_text()
+        self.assertNotIn(description, logs)
+        self.assertNotIn(upload.name, logs)

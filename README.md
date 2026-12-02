@@ -56,6 +56,10 @@ Stage 14 adds a [Persian RTL document workflow](docs/user_guide.md): upload and
 preview a document, run local analysis using cached models, inspect the evidence,
 and reopen results from SQLite history. See the [UI design](docs/ui_design.md).
 
+Stage 15 records [final QA](reports/final_qa_report.md), the
+[security review](reports/security_review.md), and [CPU measurements](reports/performance_report.md).
+Read the [known limitations](docs/known_limitations.md) before relying on an analysis.
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
@@ -72,7 +76,8 @@ docker compose exec app python -m chequeguard status
 Open [localhost:8501](http://localhost:8501). The app supports partial local
 analysis. OCR remains unavailable on this host, and no validated acceptance
 profile is shipped. Cached CLIP and BLIP weights are optional and are never
-downloaded automatically. Use the [Persian user guide](docs/user_guide.md) to
+downloaded automatically. Compose mounts the model cache read-only; seed it
+with the separate acquisition command. Use the [Persian user guide](docs/user_guide.md) to
 prepare the model cache and start a synthetic analysis. The SQLite volume stores
 completed evidence snapshots; it does not retain the uploaded image. Keep volumes
 on routine shutdown with `docker compose stop`. No host Python installation is

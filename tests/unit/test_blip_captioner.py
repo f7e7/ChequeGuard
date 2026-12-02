@@ -12,7 +12,7 @@ from PIL import Image
 
 from chequeguard.multimodal.blip_captioner import (
     BlipCaptioner, BlipInferenceError, BlipUnavailable, _GeneratedCaption,
-    _TorchCaptionBackend, _verify_weights, check_blip_availability,
+    _TorchCaptionBackend, _verify_snapshot, check_blip_availability,
 )
 from chequeguard.preprocessing import ImageValidationError
 
@@ -77,8 +77,8 @@ class BlipCaptionerTests(unittest.TestCase):
             with self.assertRaisesRegex(BlipUnavailable, "missing from the local cache"):
                 BlipCaptioner(path).caption(image_bytes())
             (path / "pytorch_model.bin").write_bytes(b"not the pinned weights")
-            with self.assertRaisesRegex(BlipUnavailable, "SHA-256"):
-                _verify_weights(path)
+            with self.assertRaisesRegex(BlipUnavailable, "integrity checks"):
+                _verify_snapshot(path)
 
     def test_generation_failure_and_blank_output_are_not_cached(self) -> None:
         backend = Mock()

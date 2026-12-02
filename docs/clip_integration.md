@@ -56,10 +56,10 @@ Build the existing validation target (Debian or WSL2 Bash), then explicitly
 acquire the approved artifacts once into the existing named model volume.
 Use your Compose project volume name if it differs from the default below.
 The acquisition fetches only the pinned safetensors/configuration files and
-verifies SHA-256 for the three weight files. Normal inference resolves the
-exact revisions from the local cache only. Keep the model mount read-only
-for inference. File presence and model-load checks run at inference; repeat
-the acquisition verification if the cache's integrity is in doubt.
+verifies SHA-256 for weights, configuration, and tokenizer files. Inference
+resolves the pinned revisions from the read-only local cache and verifies
+every file at cold load. A snapshot with extra files is rejected; use a clean
+volume and the allowlisted acquisition below rather than mounting a full clone.
 
 ```bash
 docker build --target dataset-tools -t chequeguard:stage10-validation .

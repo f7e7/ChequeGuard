@@ -54,7 +54,7 @@ class Paths:
 
     @property
     def writable_directories(self) -> tuple[Path, ...]:
-        return (self.models, self.cache, self.database_root, self.outputs, self.logs)
+        return (self.cache, self.database_root, self.outputs, self.logs)
 
 
 @dataclass(frozen=True)

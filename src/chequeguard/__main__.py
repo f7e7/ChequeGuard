@@ -48,7 +48,8 @@ def main(argv: list[str] | None = None) -> int:
             sys.executable, "-m", "streamlit", "run", str(app_file),
             f"--server.address={settings.server_address}", f"--server.port={settings.server_port}",
             "--server.headless=true", "--browser.gatherUsageStats=false", "--server.fileWatcherType=none",
-            "--server.maxUploadSize=10", "--client.toolbarMode=minimal",
+            "--server.maxUploadSize=10", "--client.toolbarMode=minimal", "--client.showErrorDetails=none",
+            "--server.enableXsrfProtection=true", "--server.enableCORS=true", "--logger.hideWelcomeMessage=true",
             "--theme.base=light", "--theme.primaryColor=#176e64",
         ])
     except ChequeGuardError as exc:
