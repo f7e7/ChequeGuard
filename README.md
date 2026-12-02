@@ -60,6 +60,9 @@ Stage 15 records [final QA](reports/final_qa_report.md), the
 [security review](reports/security_review.md), and [CPU measurements](reports/performance_report.md).
 Read the [known limitations](docs/known_limitations.md) before relying on an analysis.
 
+The Stage 16 [academic report](docs/final_academic_report.md), [Word edition](docs/final_academic_report.docx), [technical documentation](docs/technical_documentation.md),
+[Persian user manual](docs/user_manual.md), and [project summary](reports/final_project_summary.md) collect the verified implementation and experimental findings.
+
 ## Run (Debian or WSL2 Bash)
 
 From a clean, synchronized checkout with Docker Engine/Desktop and Compose v2:
