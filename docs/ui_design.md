@@ -9,6 +9,14 @@ The Streamlit runtime exposes five Persian views: home, document analysis, curre
 - One advisory lock on the Linux SQLite volume prevents concurrent local inference across browser sessions. A job executes CLIP and BLIP in sequential short-lived Python processes, with separate 180-second stage timeouts and one-use CPU settings from the container. Each child receives input over a private pipe; uploaded bytes and the free-text description are not written to a worker file or command line. Missing weights, excessive text length, timeout, or model failure affect only that stage. Browser progress shows stage changes; it is not an ETA or a resumable background queue.
 - Stage 8’s OCR adapter remains disabled by the validated default configuration. The history schema has room for OCR region evidence and extraction details, but no real OCR text is generated today. Classification calls `decide` without a calibrated profile. Missing OCR usually yields `uncertain`; a contradiction within independent submitted amounts can still yield `inconsistent`. CLIP is raw context and BLIP is descriptive. Review-required evidence stays visually separate from confirmed conflict categories.
 
+The two previews share one decode. During analysis the parent validates the
+image again without generating unused OCR variants. Compose passes CPU_THREADS
+to OpenCV as well as the math libraries. Only CLIP receives the description.
+The caption checkbox defaults to enabled. Disabling it avoids launching BLIP
+and records `skipped` in history. If the description is also empty, neither
+model runs. The decision still records missing evidence. These controls do
+not change the separate evaluation scripts.
+
 ## Result views and persistence
 
 The UI uses RTL reading order, local Persian-friendly typography, textual status labels with distinct colors, and responsive native columns. A scrollable semantic HTML table presents field, submission, image, parse status and comparison. Dynamic table cells are HTML-escaped. Other user/model strings are rendered as text; images pass through bounded intake before rendering. Previews exist only in the active browser session. The result view separates normalized values, original submitted values, OCR confidence when present, model evidence, missing items, and warnings.

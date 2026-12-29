@@ -1,5 +1,12 @@
 # ChequeGuard
-ChequeGuard Check
+
+«طراحی و پیاده سازی روشهای تشخیص ناسازگاری معنایی میان متن و تصویر به کمک مدلهای چندوجهی (کاربرد آن در ثبت چک یا اسناد معتبر)(تحلیل و مقایسه)»
+
+**Defense scope.** The offline CPU demo provides multilingual CLIP similarity,
+optional BLIP captions and checks on independently submitted amounts.
+Persian OCR and automatic acceptance remain unavailable. For measured results,
+limitations and a demo sequence, see the [defense audit](reports/defense_audit.md).
+Start with [installation](docs/installation.md) and the [Persian manual](docs/user_manual.md).
 
 Academic research into inconsistencies between Iranian financial-document images
 and independently supplied text. Stages 1–3 contain the hardware, scientific and

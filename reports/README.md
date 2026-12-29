@@ -1,5 +1,7 @@
 # Curated research reports
 
+See the [defense audit](defense_audit.md) for the current offline rerun and demo scope.
+
 This directory is for reviewed, small, non-sensitive evaluation reports in future
 stages. Keep runtime JSON, logs and generated outputs in the persistent output
 volume. Never publish private datasets, real banking documents or model weights.

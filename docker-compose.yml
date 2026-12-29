@@ -12,6 +12,7 @@ services:
     security_opt: [no-new-privileges:true]
     environment:
       CPU_THREADS: ${CPU_THREADS:-2}
+      OPENCV_FOR_THREADS_NUM: ${CPU_THREADS:-2}
       OMP_NUM_THREADS: ${CPU_THREADS:-2}
       MKL_NUM_THREADS: ${CPU_THREADS:-2}
       OPENBLAS_NUM_THREADS: ${CPU_THREADS:-2}

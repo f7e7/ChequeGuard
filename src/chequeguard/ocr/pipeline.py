@@ -1,6 +1,7 @@
 """CPU document OCR using the selected, separately installed Paddle models."""
 
 import json
+import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from importlib.metadata import PackageNotFoundError, version
@@ -37,6 +38,15 @@ class _Predictor(Protocol):
     def close(self) -> None: ...
 
 
+def _bounds(polygon: Polygon) -> tuple[float, float, float, float]:
+    if len(polygon) != 4 or any(len(point) != 2 or not all(map(math.isfinite, point)) for point in polygon):
+        raise ValueError("Expected four finite OCR points")
+    x, y = zip(*polygon)
+    if min(x) == max(x) or min(y) == max(y):
+        raise ValueError("Empty OCR bounds")
+    return min(x), min(y), max(x), max(y)
+
+
 @dataclass(frozen=True)
 class OCRRegion:
     index: int
@@ -50,8 +60,12 @@ class OCRRegion:
     @property
     def original_bbox(self) -> tuple[float, float, float, float]:
         """Return the enclosing rectangle in encoded image coordinates (x0, y0, x1, y1)."""
-        x, y = zip(*self.original_polygon)
-        return min(x), min(y), max(x), max(y)
+        return _bounds(self.original_polygon)
+
+    @property
+    def processed_bbox(self) -> tuple[float, float, float, float]:
+        """Layout coordinates after orientation and deskew."""
+        return _bounds(self.processed_polygon)
 
 
 @dataclass(frozen=True)

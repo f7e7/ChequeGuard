@@ -1,6 +1,7 @@
 """Stage 8-shaped OCR fixtures, without Paddle or model downloads."""
 
 import unittest
+from dataclasses import replace
 
 from chequeguard.extraction import AmountAgreementStatus, FieldName, Validation, extract_fields
 from chequeguard.ocr import OCRRegion
@@ -50,6 +51,23 @@ class FieldExtractionTests(unittest.TestCase):
         self.assertEqual(recipient.confidence, 0.88)
         self.assertEqual(recipient.methods, ("below_label",))
         self.assertEqual(result.fields["issuer"].normalized_value, "کوه‌مه")
+
+    def test_rotated_original_keeps_upright_layout_and_provenance(self):
+        label = region(0, "گیرنده", box=(130, 10, 180, 22))
+        value = region(1, "ابرکاج", box=(106, 34, 180, 52))
+        rotated = [replace(r, original_polygon=tuple((y, 200-x) for x, y in r.processed_polygon))
+                   for r in (label, value)]
+        field = extract_fields(rotated).fields["recipient"]
+        self.assertEqual(field.normalized_value, "ابرکاج")
+        self.assertEqual(field.sources[1].original_bbox, (34, 20, 52, 94))
+        self.assertEqual(field.sources[1].processed_bbox, (106, 34, 180, 52))
+
+    def test_invalid_quadrilateral_cannot_supply_inline_evidence(self):
+        source = region(0, "گیرنده: ابرکاج")
+        for bad in (((1, 2),) * 4, ((float("nan"), 2),) + source.original_polygon[1:], ()):
+            for key in ("processed_polygon", "original_polygon"):
+                with self.assertRaises(ValueError):
+                    extract_fields([replace(source, **{key: bad})])
 
     def test_missing_labels_or_values_do_not_fall_back_to_free_text(self) -> None:
         result = extract_fields([region(0, "گیرنده:"), region(1, "۱۴۰۴/۱/۱"), region(2, "شرح: پرداخت با حواله")])

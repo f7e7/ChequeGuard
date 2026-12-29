@@ -19,8 +19,9 @@ from chequeguard.ui.styles import HERO
 
 _LOG = logging.getLogger("chequeguard")
 _HISTORY_PAGE = 20
-_QUALITY_FLAGS = {"low_contrast": "کنتراست پایین", "low_sharpness": "وضوح پایین", "small_image": "تصویر کوچک",
-                  "deskew_unresolved": "اصلاح زاویه قطعی نبود", "skew_exceeds_limit": "زاویهٔ سند زیاد است"}
+_QUALITY_FLAGS = {"low_contrast": "کنتراست پایین", "low_edge_detail": "جزئیات کم", "low_resolution": "وضوح پایین",
+                  "nearly_uniform": "تصویر تقریباً یکنواخت",
+                  "skew_unresolved": "اصلاح زاویه قطعی نبود", "skew_outside_limit": "زاویهٔ سند زیاد است"}
 
 
 def home() -> None:
@@ -88,17 +89,21 @@ def analysis_page(application) -> None:
     flags = [_QUALITY_FLAGS[key] for key in dict.fromkeys(previews.quality_flags) if key in _QUALITY_FLAGS]
     if flags:
         st.warning("کیفیت تصویر: " + "، ".join(flags))
-    with st.form("registered_document"):
+    st.info("خوانش خودکار فارسی در دسترس نیست. فقط اختلاف عدد و حروف در ثبت شما قابل تأیید است. برای مقایسه با CLIP توضیح کوتاهی وارد کنید.")
+    with st.form(f"registered_document_{previews.image_sha256}"):
         st.subheader("اطلاعات ثبت‌شده")
         st.caption("مبالغ را با واحد وارد کنید یا واحد هر دو را مشخص کنید. تاریخ را به ترتیب سال، ماه، روز بنویسید.")
         submission = _submitted_fields()
+        include_caption = st.checkbox("تولید توصیف کمکی با BLIP", value=True,
+                                      help="برای کاهش زمان پردازش می‌توانید این گزینه را خاموش کنید. توصیف مدل فیلدهای سند را تأیید نمی‌کند.")
         st.caption("نتیجه و اطلاعات فیلدها در تاریخچهٔ محلی ذخیره می‌شوند. از سند واقعی یا محرمانه استفاده نکنید.")
         submit = st.form_submit_button("شروع تحلیل", type="primary")
     if not submit:
         return
     progress = st.status("تحلیل محلی در حال اجراست…", expanded=True)
     try:
-        result = analyze_document(application, data, submission, lambda step: progress.write(PROGRESS[step]))
+        result = analyze_document(application, data, submission, lambda step: progress.write(PROGRESS[step]),
+                                  include_caption=include_caption)
     except AnalysisBusy:
         progress.update(label="پردازنده مشغول است", state="error")
         st.warning("تحلیل دیگری در حال اجراست. پس از پایان آن دوباره تلاش کنید.")
@@ -145,13 +150,22 @@ def _table(rows: list[dict[str, str]]) -> None:
             f'<thead><tr>{headers}</tr></thead><tbody>{cells}</tbody></table></div>')
 
 
+def _missing_model(evidence, stage: str) -> str:
+    status = evidence["stages"][stage]
+    return "خروجی مدل برای این ورودی پذیرفته نشد." if status == "complete" else STAGE_STATES[status]
+
+
 def result_view(saved: SavedAnalysis) -> None:
     st.subheader("نتیجهٔ تحلیل")
     evidence = saved.evidence
     decision = evidence["decision"]
     classification = saved.summary.classification
     {"consistent": st.success, "inconsistent": st.error, "uncertain": st.warning}[classification](VERDICTS[classification])
-    st.write(RATIONALES[decision["rationale"]])
+    if any(check["source"] == "submission" and check["status"] == "different"
+           for check in decision["amount_cross_checks"]):
+        st.write("مبلغ عددی و حروفی در اطلاعات ثبت‌شده با هم متفاوت‌اند. این اختلاف در خود ثبت است و از تصویر استخراج نشده است.")
+    else:
+        st.write(RATIONALES[decision["rationale"]])
     if decision["review_required"]:
         st.caption("بازبینی انسانی لازم است. این نتیجه دربارهٔ اصالت یا اعتبار بانکی سند نیست.")
     confirmed = [CONFLICTS[code] for code in decision["conflict_categories"] if code in CONFLICTS]
@@ -161,6 +175,10 @@ def result_view(saved: SavedAnalysis) -> None:
     if missing:
         with st.expander(f"شواهد ناقص یا ناخوانا ({digits(len(missing))} مورد)"):
             st.text("\n".join(_missing_label(code) for code in missing))
+    invalid = [FIELDS[row["field"]] for row in decision["field_results"]
+               if row["submitted"]["status"] in {"invalid", "ambiguous"}]
+    if invalid:
+        st.warning("مقادیر مبهم یا نامعتبر ثبت‌شده را بازبینی کنید: " + "، ".join(invalid))
     st.subheader("فیلدهای ساختاریافته و مقایسه")
     _table([{"مقایسه": COMPARISONS[row["status"]],
              "وضعیت خوانش": VALIDATIONS[(row["image"] or {}).get("status", "missing")],
@@ -186,10 +204,17 @@ def result_view(saved: SavedAnalysis) -> None:
         score = decision["clip_cosine"]
         if score is not None:
             st.text(digits(f"{score:.4f}"))
-        st.caption(CONTEXT[decision["clip_context"]])
+            st.caption(WARNINGS["clip_cosine_uncalibrated"] if decision["clip_context"] == "uncalibrated"
+                       else CONTEXT[decision["clip_context"]])
+        else:
+            st.caption(_missing_model(evidence, "clip"))
     with caption:
         st.markdown("**توصیف تولیدشده (BLIP)**")
-        st.text(decision["blip_caption"] or "توصیفی در دسترس نیست.")
+        if decision["blip_caption"]:
+            st.text(decision["blip_caption"])
+            st.caption(WARNINGS["blip_caption_unverified_context_only"])
+        else:
+            st.caption(_missing_model(evidence, "blip"))
     with st.expander("متن خوانده‌شده از تصویر (OCR)"):
         if evidence["ocr_regions"]:
             for region in evidence["ocr_regions"]:

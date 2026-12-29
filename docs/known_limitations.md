@@ -20,8 +20,8 @@
   data. All sessions share SQLite history, which retains submitted structured
   text and model evidence. The app supplies no authentication, user isolation,
   data encryption, retention policy, or automated history deletion.
-- **CPU latency and memory.** Each analysis starts separate model workers
-  and verifies the cached artifacts again. Concurrent analyses are rejected
+- **CPU latency and memory.** Each requested model starts in a fresh worker
+  and verifies its cached artifacts again. Concurrent analyses are rejected
   while the slot is busy. Restart preserves finished snapshots; it does not
   resume a job in progress. See [measurements](../reports/performance_report.md).
 - **Platform scope.** Tested on Debian amd64 with Docker Engine. Windows

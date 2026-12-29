@@ -22,7 +22,8 @@ RATIONALES = {
     "sufficient_evidence": "در فیلدهای بررسی‌شده و در محدودهٔ این روش، ناسازگاری دیده نشد.",
 }
 STAGES = {"ocr": "خوانش متن (OCR)", "clip": "شباهت تصویر و متن (CLIP)", "blip": "توصیف تصویر (BLIP)"}
-STAGE_STATES = {"complete": "انجام شد", "unavailable": "در دسترس نیست", "input_rejected": "متن برای مدل قابل پردازش نبود",
+STAGE_STATES = {"skipped": "با انتخاب کاربر اجرا نشد",
+                "complete": "انجام شد", "unavailable": "در دسترس نیست", "input_rejected": "متن برای مدل قابل پردازش نبود",
                 "no_description": "متن مقایسه وارد نشده است", "failed": "خطا در اجرای محلی", "timeout": "مهلت پردازش پایان یافت"}
 CONTEXT = {"unavailable": "در دسترس نیست", "uncalibrated": "بدون آستانهٔ معتبر", "concern": "نیازمند بازبینی زمینه",
            "indeterminate": "نامعین", "supports": "همسو با زمینه"}

@@ -28,6 +28,15 @@ For CLIP, report cosine min/median/max by expected class and category, plus rank
 
 ## Reproduction on CPU Docker
 
+Use fresh intermediate files for each run. Current CLIP results include the image
+hash on each score. The evaluator checks the image and normalized submission
+digests, cosine bounds, pinned model identities, caption coverage and token
+counts, and agreement between worker library versions. Older CLIP intermediate
+files must be regenerated. These checks detect accidental mix-ups. Evidence of
+inference still requires running trusted workers with the actual checkpoints.
+The [defense audit](../reports/defense_audit.md) compares a current-lock run
+with the archived Stage 13 experiment.
+
 Set `BENCH` to an output directory outside the image. Use the existing [CLIP](clip_integration.md) and [BLIP](blip_integration.md) model cache. Mount it read-only and preserve the original [synthetic data](dataset_design.md). Run each model in a separate container to measure process high-water RSS without keeping both models in memory. This uses no network, remote inference, or GPU. Keep CPUs and other machine load comparable for timing comparisons.
 
 ```bash

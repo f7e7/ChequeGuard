@@ -17,8 +17,9 @@ print(recipient.status, recipient.normalized_value, result.amount_agreement.stat
 The first implementation recognizes a small allowlist of Persian labels. It
 supports `label: value` in one OCR region and separate, adjacent regions with
 a value directly below a right-aligned label. The latter requires vertical
-proximity, right-edge alignment, and horizontal overlap of the original
-bounding boxes. OCR region order does not determine the assignment. Known
+proximity, right-edge alignment, and horizontal overlap in the upright
+processed image. The extractor retains both processed and encoded-image boxes
+for review. It rejects missing, nonfinite or zero-width/height quadrilaterals. OCR region order does not determine the assignment. Known
 standalone document titles can establish cheque, receipt, or voucher. Free
 text and cell labels outside the target fields do not supply a field value.
 Unknown templates, text beside labels, multiline values and distorted or

@@ -61,6 +61,7 @@ class UserInterfaceTests(InfrastructureTestCase):
             self.ui.button[0].click().run()
             self.assertFalse(self.ui.exception)
             self.assertTrue(any("نامطمئن" in warning.value for warning in self.ui.warning))
+            self.assertEqual(model.call_args_list[1].args[1], b"{}\n" + image)
             self.assertEqual([call.args[0] for call in model.call_args_list], ["clip", "blip"])
         self.assertEqual(len(self.history.list()), 1)
         saved = self.history.get(self.history.list()[0].id)
@@ -74,6 +75,41 @@ class UserInterfaceTests(InfrastructureTestCase):
         self.assertTrue(any("نامطمئن" in warning.value for warning in self.ui.warning))
         self.assertEqual(len(self.history.list()), 1)
 
+    def test_optional_caption_skip_and_blank_description_launch_no_workers(self):
+        with (patch("chequeguard.ui.views.st.file_uploader", return_value=BytesIO(test_image())),
+              patch("chequeguard.core.analysis._run_model") as model):
+            self.go("تحلیل سند")
+            self.ui.checkbox[0].uncheck()
+            self.ui.button[0].click().run()
+            self.assertFalse(self.ui.exception)
+            model.assert_not_called()
+        saved = self.history.get(self.history.list()[0].id)
+        self.assertEqual(saved.evidence["stages"]["blip"], "skipped")
+        self.assertEqual(saved.summary.classification, Classification.UNCERTAIN)
+        self.assertIn("blip", saved.evidence["decision"]["missing_evidence"])
+
+    def test_broken_worker_report_does_not_abort_analysis(self):
+        with patch("chequeguard.core.analysis.subprocess.run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = b'{"status":"complete","report":{}}'
+            saved = analyze_document(self.application, test_image(), Submission({}, "سند"), lambda _: None)
+        self.assertEqual(saved.evidence["stages"], {"ocr": "unavailable", "blip": "failed", "clip": "failed"})
+        self.assertEqual(saved.summary.classification, Classification.UNCERTAIN)
+
+    def test_quality_and_invalid_field_warnings_are_visible(self):
+        buffer = BytesIO()
+        Image.new("RGB", (72, 72), "white").save(buffer, format="PNG")
+        with (patch("chequeguard.ui.views.st.file_uploader", return_value=buffer),
+              patch("chequeguard.core.analysis._run_model", return_value={"status": "timeout"})):
+            self.go("تحلیل سند")
+            self.assertTrue(any("تقریباً یکنواخت" in w.value and "وضوح پایین" in w.value for w in self.ui.warning))
+            date = next(item for item in self.ui.text_input if "تاریخ" in item.label)
+            date.set_value("۱۴۰۴/۱۳/۲۰")
+            self.ui.button[0].click().run()
+            self.assertFalse(self.ui.exception)
+            self.assertTrue(any("تاریخ" in w.value for w in self.ui.warning))
+            self.assertTrue(any("مهلت" in item.value for item in self.ui.caption))
+
     def test_missing_ocr_does_not_hide_confirmed_submission_conflict(self):
         fields = {FieldName.AMOUNT_NUMERIC: "۱۰۰ ریال", FieldName.AMOUNT_IN_WORDS: "دویست ریال"}
         progress = []
@@ -83,6 +119,7 @@ class UserInterfaceTests(InfrastructureTestCase):
         self.assertIn("amount_in_words_mismatch", saved.evidence["decision"]["conflict_categories"])
         self.assertEqual(progress, ["preprocess", "ocr", "clip", "blip", "decision", "save"])
         self.go("تاریخچه")
+        self.assertTrue(any("در خود ثبت" in item.value for item in self.ui.markdown))
         self.assertTrue(any("ناسازگار" in error.value for error in self.ui.error))
 
     def test_upload_uses_bytes_and_keeps_filename_description_and_pixels_out_of_storage(self):

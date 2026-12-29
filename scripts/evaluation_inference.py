@@ -35,7 +35,10 @@ def load_dataset(root):
 
 
 def image_bytes(root, row):
-    data = (root / row["image_path"]).read_bytes()
+    path = (root / row["image_path"]).resolve()
+    if not path.is_relative_to(root.resolve() / "images") or not path.is_file():
+        raise ValueError("Expected an image inside the dataset")
+    data = path.read_bytes()
     if sha256(data).hexdigest() != row["image_sha256"]:
         raise ValueError("Encoded image disagrees with manifest")
     return data
@@ -82,7 +85,7 @@ def clip_scores(root, grouped):
             identity = (report.channel, report.vision_id, report.vision_revision, report.text_id, report.text_revision)
             if report.image_sha256 != digest:
                 raise ValueError("Unbound CLIP output")
-            found.update((text, asdict(score)) for text, score in zip(strings, report.scores, strict=True))
+            found.update((text, dict(asdict(score), image_sha256=report.image_sha256)) for text, score in zip(strings, report.scores, strict=True))
         if reports:
             timings[digest] = {key: sum(getattr(report, key) for _, report in reports)
                                for key in ("load_ms", "image_ms", "total_ms")}

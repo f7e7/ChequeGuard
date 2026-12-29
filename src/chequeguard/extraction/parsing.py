@@ -72,7 +72,7 @@ def _below_thousand(parts: list[str]) -> int:
 def parse_persian_number(text: str) -> int:
     """Parse an integer in the documented written Persian grammar."""
     text = normalize_persian(text).normalized
-    text = _HUNDREDS_VARIANT.sub(r"\1صد", text).replace("\u200c", " ")
+    text = " ".join(_HUNDREDS_VARIANT.sub(r"\1صد", text).replace("\u200c", " ").split())
     if text == "صفر":
         return 0
     parts = text.split(" و ")

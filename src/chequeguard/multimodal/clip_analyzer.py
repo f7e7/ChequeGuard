@@ -57,6 +57,7 @@ _TEXT = _Checkpoint(
     ),
 )
 _CHANNEL = "clip-vit-b32-multilingual-v1"
+CLIP_IDENTITY = (_CHANNEL, _VISION.repo, _VISION.revision, _TEXT.repo, _TEXT.revision)
 _Vector = tuple[float, ...]
 _Cached = TypeVar("_Cached")
 
@@ -259,6 +260,6 @@ class ClipAnalyzer:
                     index, min(1.0, max(-1.0, similarity)), count, hit, (perf_counter() - tick) * 1000, key,
                 ))
             return ClipReport(
-                _CHANNEL, _VISION.repo, _VISION.revision, _TEXT.repo, _TEXT.revision, image_hash,
+                *CLIP_IDENTITY, image_hash,
                 tuple(scores), load_ms, image_ms, in_cache, (perf_counter() - started) * 1000,
             )

@@ -1,6 +1,5 @@
 """Extract labelled document fields while retaining each OCR candidate."""
 
-import math
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
@@ -68,6 +67,7 @@ class TextEvidence:
     text: NormalizedText
     confidence: float
     original_bbox: BBox
+    processed_bbox: BBox
 
 
 @dataclass(frozen=True)
@@ -154,8 +154,8 @@ def _anchor(source: TextEvidence) -> _Anchor | None:
 
 
 def _is_value_below(label: TextEvidence, value: TextEvidence) -> bool:
-    left, top, right, bottom = label.original_bbox
-    vleft, vtop, vright, vbottom = value.original_bbox
+    left, top, right, bottom = label.processed_bbox
+    vleft, vtop, vright, vbottom = value.processed_bbox
     h = bottom - top
     min_width = min(right - left, vright - vleft)
     overlap = min(right, vright) - max(left, vleft)
@@ -239,12 +239,12 @@ def extract_fields(regions: Iterable["OCRRegion"], *, confidence_floor: float = 
     if not 0 <= confidence_floor <= 1:
         raise ValueError("confidence_floor must be between zero and one")
     sources = tuple(sorted((
-        TextEvidence(r.index, normalize_persian(r.text), r.confidence, r.original_bbox) for r in regions
+        TextEvidence(r.index, normalize_persian(r.text), r.confidence, r.original_bbox, r.processed_bbox) for r in regions
     ), key=lambda source: source.region_index))
     if len({s.region_index for s in sources}) != len(sources):
         raise ValueError("OCR region indices must be unique within a document")
-    if any(not 0 <= s.confidence <= 1 or not all(map(math.isfinite, s.original_bbox)) for s in sources):
-        raise ValueError("Invalid OCR confidence or coordinates")
+    if any(not 0 <= s.confidence <= 1 for s in sources):
+        raise ValueError("Invalid OCR confidence")
     anchors, titles, possible_values = [], [], []
     for source in sources:
         anchor = _anchor(source)

@@ -12,6 +12,7 @@ from types import MappingProxyType
 import cv2
 import numpy as np
 from numpy.typing import ArrayLike
+from PIL import Image
 
 from .geometry import Matrix, Pixels, estimate_skew, orientation_matrix, paper_color, resize, rotate
 from .intake import ImageLimits, OriginalImage, load_image
@@ -109,6 +110,17 @@ def preprocess_document(
     source: bytes | Path, profile: str | PreprocessingProfile = "balanced", *, limits: ImageLimits = ImageLimits(),
 ) -> PreprocessingResult:
     """Preprocess one document, retaining the exact original bytes and independent variants."""
+    return _process(source, profile, limits)[0]
+
+
+def preprocess_with_original(source: bytes) -> tuple[PreprocessingResult, Image.Image]:
+    """Return the upright RGB image for preview without decoding a second time."""
+    return _process(source, "balanced", ImageLimits())
+
+
+def _process(
+    source: bytes | Path, profile: str | PreprocessingProfile, limits: ImageLimits,
+) -> tuple[PreprocessingResult, Image.Image]:
     if isinstance(profile, str):
         try:
             profile = _PROFILES[profile]
@@ -121,7 +133,6 @@ def preprocess_document(
     transform = orientation_matrix(original.size, original.exif_orientation)
     limit = profile.max_side - 2 * profile.padding
     rgb, scaling = resize(np.asarray(upright), limit)
-    del upright
     transform = scaling @ transform
     angle = None
     applied = 0.0
@@ -168,4 +179,4 @@ def preprocess_document(
     return PreprocessingResult(
         original, profile, MappingProxyType(variants), MappingProxyType(quality), transform,
         angle, applied, tuple(geometry_flags), timing,
-    )
+    ), upright

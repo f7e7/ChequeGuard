@@ -33,7 +33,9 @@ establish whether an amount is appropriate for a cheque.
 Written amounts use a small grammar for zero, units, teens, tens, hundreds,
 and descending scales from thousand to trillion. Components use `و` in the
 appropriate positions. The allowlist includes spellings such as `هیجده`,
-`یکصد`, and compounds with a space or ZWNJ such as `چهار‌صد`. Bare `هزار`
+`یکصد`, and compounds with a space or ZWNJ such as `چهار‌صد`. The number parser collapses adjacent spaces and
+half-spaces around conjunctions, including in `بیست‌ و دو`. Name comparison
+continues to preserve half-spaces. Bare `هزار`
 can mean one thousand when no multiplier precedes it. Unexpected words, mixed
 numeric and written expressions, fractions, and invalid scale order are
 rejected. No edit distance or language model is used.

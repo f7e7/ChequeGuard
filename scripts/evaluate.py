@@ -7,6 +7,7 @@ import platform
 import re
 from collections import Counter, defaultdict
 from dataclasses import asdict
+from hashlib import sha256
 from pathlib import Path
 from resource import RUSAGE_SELF, getrusage
 from statistics import median
@@ -16,8 +17,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from chequeguard.decision import Calibration, Classification, ComparisonStatus, Conflict, Submission, decide
 from chequeguard.extraction import FieldName
-from chequeguard.multimodal.blip_captioner import CaptionReport
-from chequeguard.multimodal.clip_analyzer import ClipReport, ClipScore
+from chequeguard.multimodal.blip_captioner import BLIP_MODEL_ID, BLIP_REVISION, DEFAULT_MAX_NEW_TOKENS, CaptionReport
+from chequeguard.multimodal.clip_analyzer import CLIP_IDENTITY, ClipReport, ClipScore, prepare_clip_text
 from chequeguard.ocr import OCRDocument, OCRRegion, probe_paddle_cpu
 from chequeguard.preprocessing import preprocess_document
 from scripts.evaluation_inference import description, image_bytes, load_dataset, submission_values
@@ -44,6 +45,8 @@ def ratio(n, d):
 
 def metrics(truth, predicted):
     counts = Counter(zip(truth, predicted, strict=True))
+    if any(actual not in CLASSES or guess not in CLASSES for actual, guess in counts):
+        raise ValueError("Unknown classification would be omitted from the confusion matrix")
     matrix = [[counts[actual, prediction] for prediction in CLASSES] for actual in CLASSES]
     n = len(truth)
     per_class = {}
@@ -98,13 +101,35 @@ def transcript_ocr(row):
     return OCRDocument(row["image_sha256"], profile, variant, detector, recognizer, tuple(regions), "{}", 0., 0., 0)
 
 
+def bound_score(row, raw):
+    """Check both inputs before allowing a score into calibration or testing."""
+    digest = sha256(prepare_clip_text(description(row)).encode()).hexdigest()
+    if raw.get("image_sha256") != row["image_sha256"] or raw["text_sha256"] != digest:
+        raise ValueError("CLIP input binding mismatch")
+    score = ClipScore(**{key: value for key, value in raw.items() if key != "image_sha256"})
+    if type(score.cosine_similarity) not in (int, float) or not -1 <= score.cosine_similarity <= 1:
+        raise ValueError("Invalid CLIP cosine")
+    return score
+
+
+def validate_captions(captions):
+    caption_identity = (BLIP_MODEL_ID, BLIP_REVISION, DEFAULT_MAX_NEW_TOKENS)
+    for image, raw in captions.items():
+        caption = CaptionReport(**raw)
+        if (caption.image_sha256 != image or not caption.caption.strip()
+                or (caption.model_id, caption.revision, caption.max_new_tokens) != caption_identity
+                or not 1 <= caption.generated_tokens <= caption.max_new_tokens):
+            raise ValueError("Invalid or misbound BLIP caption")
+    return caption_identity
+
+
 def comparison_rows(rows, clip, blip, calibration):
     records, fusion_ms = [], []
     for row in rows:
         digest = row["image_sha256"]
         caption = CaptionReport(**blip["captions"][digest])
         raw_score = clip["scores"].get(row["id"])
-        report = (ClipReport(*clip["identity"], digest, (ClipScore(**raw_score),), 0., 0., False, 0.)
+        report = (ClipReport(*clip["identity"], digest, (bound_score(row, raw_score),), 0., 0., False, 0.)
                   if raw_score is not None else None)
         values = submission_values(row)
         submission = Submission({field: values[key] for key, field in FIELDS.items()}, description(row),
@@ -231,10 +256,15 @@ def evaluate(root, clip, blip, host, engine_version):
         row["id"] for split in ("validation", "test") for row in groups[split]
     } or set(blip["captions"]) != {row["image_sha256"] for row in groups["test"]}:
         raise ValueError("Incomplete or unexpected inference coverage")
+    if tuple(clip["identity"]) != CLIP_IDENTITY or clip["software"] != blip["software"]:
+        raise ValueError("Unexpected CLIP checkpoint or mixed inference environments")
+    for row in groups["validation"]:
+        if row["id"] in clip["scores"]:
+            bound_score(row, clip["scores"][row["id"]])
+    caption_identity = validate_captions(blip["captions"])
     qualification = fit_clip(groups["validation"], clip["scores"])
-    first_caption = next(iter(blip["captions"].values()))
     policy = Calibration("stage13-transcript-diagnostic-v1", "synthetic Stage 13 validation only", TRANSCRIPT_ID,
-                         tuple(clip["identity"]), tuple(first_caption[k] for k in ("model_id", "revision", "max_new_tokens")),
+                         CLIP_IDENTITY, caption_identity,
                          .80, qualification["low"], qualification["high"])
     test = groups["test"]
     records, fusion_ms = comparison_rows(test, clip, blip, policy)
@@ -302,7 +332,7 @@ def plot_matrix(path, methods):
         draw.text((x, y), value, font=fonts[size], fill=fill, anchor=anchor)
 
     text(32, 24, "ChequeGuard · held-out decisions", 32)
-    text(32, 71, "80 synthetic image–registration pairs per panel. Cell values are counts.", 19)
+    text(32, 71, f"{methods['B']['n']} synthetic image–registration pairs per panel. Cell values are counts.", 19)
     text(32, 102, "B uses real CLIP. A, C, D and E use reference transcripts in place of OCR.", 19)
     order = ("B", "A", "C", "D", "E")
     labels = ("Consistent", "Inconsistent", "Uncertain")
